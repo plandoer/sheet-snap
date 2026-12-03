@@ -59,6 +59,8 @@ export default function CategoryPicker({
     content = (
       <View style={styles.categoryPicker}>
         <Picker
+          style={{ color: GLOBAL_STYLES.colors.textDark }}
+          itemStyle={{ color: GLOBAL_STYLES.colors.textDark }}
           selectedValue={selectedCategoryId}
           onValueChange={handleValueChange}
         >
