@@ -5,7 +5,7 @@ import { MenuView } from "@react-native-menu/menu";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import ExpenseExporter from "../expenseExport/ExpenseExporter";
-import GroupButton from "../group/GroupButton";
+import GroupPicker from "../group/GroupPicker";
 
 const menuActions = [
   {
@@ -44,11 +44,9 @@ export default function ExpenseHeader() {
 
   return (
     <View style={styles.container}>
-      {/* Expense Group Button */}
-      <GroupButton />
+      <GroupPicker />
 
       <View style={styles.rightActions}>
-        {/* Export to Google Sheet */}
         <ExpenseExporter />
 
         <MenuView

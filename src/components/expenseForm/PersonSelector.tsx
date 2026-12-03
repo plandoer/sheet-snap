@@ -8,7 +8,6 @@ interface Props {
   persons: Person[];
   selectedPerson: Person | null;
   onPersonChange: (person: Person) => void;
-  loading?: boolean;
   pending?: boolean;
   customLabel?: string;
   errorMessage?: string;
@@ -19,7 +18,6 @@ export default function PersonSelector({
   persons,
   selectedPerson,
   onPersonChange,
-  loading = false,
   pending = false,
   customLabel,
   errorMessage,
@@ -37,7 +35,7 @@ export default function PersonSelector({
     labelText = errorMessage;
   }
 
-  if (persons.length === 0 && loading) {
+  if (persons.length === 0 && pending) {
     content = (
       <View style={styles.loadingPerson}>
         <View style={[styles.personSkeleton, styles.firstPersonSkeleton]} />
