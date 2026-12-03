@@ -4,7 +4,7 @@ import Profile from "./Profile";
 
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import GroupButton from "../group/GroupButton";
+import GroupPicker from "../group/GroupPicker";
 import SettingsModal from "./SettingsModal";
 
 export default function ExpenseFormHeader() {
@@ -14,7 +14,7 @@ export default function ExpenseFormHeader() {
   return (
     <>
       <View style={styles.header}>
-        <GroupButton />
+        <GroupPicker />
         <Profile user={user} onPress={() => setShowSettingModal(true)} />
       </View>
 

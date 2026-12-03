@@ -8,7 +8,6 @@ interface Props {
   categories: Category[];
   selectedCategoryId?: string;
   onCategoryChange: (category: Category) => void;
-  loading?: boolean;
   pending?: boolean;
   errorMessage?: string;
   showManageCategories?: boolean;
@@ -18,7 +17,6 @@ export default function CategoryPicker({
   categories,
   selectedCategoryId,
   onCategoryChange,
-  loading = false,
   pending = false,
   errorMessage,
   showManageCategories = true,
@@ -40,7 +38,7 @@ export default function CategoryPicker({
     router.push("/categories");
   }
 
-  if (categories.length === 0 && loading) {
+  if (categories.length === 0 && pending) {
     content = (
       <View style={styles.loadingCategory}>
         <View style={styles.categorySkeleton} />

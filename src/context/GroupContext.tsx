@@ -14,6 +14,7 @@ import {
 
 interface ContextValue {
   currentGroup: Group | null;
+  isPending: boolean;
   initCurrentGroup: () => Promise<void>;
   updateAndPersistCurrentGroup: (group: Group) => void;
   resetCurrentGroup: () => Promise<void>;
@@ -26,7 +27,7 @@ const STORAGE_KEY = "currentGroup";
 export default function GroupProvider({ children }: { children: ReactNode }) {
   const [currentGroup, setCurrentGroup] = useState<Group | null>(null);
 
-  const { data: groups, isSuccess: isGroupsReady } = useGroups();
+  const { data: groups, isSuccess: isGroupsReady, isPending } = useGroups();
   const groupsRef = useRef(groups);
   groupsRef.current = groups;
 
@@ -69,12 +70,14 @@ export default function GroupProvider({ children }: { children: ReactNode }) {
   const value = useMemo<ContextValue>(
     () => ({
       currentGroup,
+      isPending,
       initCurrentGroup,
       updateAndPersistCurrentGroup,
       resetCurrentGroup,
     }),
     [
       currentGroup,
+      isPending,
       initCurrentGroup,
       updateAndPersistCurrentGroup,
       resetCurrentGroup,

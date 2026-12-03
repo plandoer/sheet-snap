@@ -45,16 +45,11 @@ export default function ExpenseForm({
   const draftAmount = useRef(draftExpense.amount);
   draftAmount.current = draftExpense.amount;
 
-  const {
-    data: persons,
-    isLoading: isPersonsLoading,
-    isPending: arePersonsPending,
-  } = usePersonsByCurrentGroup();
-  const {
-    data: categories,
-    isLoading: isCategoriesLoading,
-    isPending: areCategoriesPending,
-  } = useCategoriesByCurrentGroup();
+  const { data: persons, isPending: arePersonsPending } =
+    usePersonsByCurrentGroup();
+
+  const { data: categories, isPending: areCategoriesPending } =
+    useCategoriesByCurrentGroup();
 
   const [errorMessages, setErrorMessages] = useState<Record<string, string>>(
     {},
@@ -185,7 +180,6 @@ export default function ExpenseForm({
             {/* Category Field */}
             <CategoryPicker
               categories={categories ?? []}
-              loading={isCategoriesLoading}
               pending={areCategoriesPending}
               errorMessage={errorMessages.category}
               selectedCategoryId={draftExpense.category.id}
@@ -195,7 +189,6 @@ export default function ExpenseForm({
             {/* Person Selection */}
             <PersonSelector
               persons={persons ?? []}
-              loading={isPersonsLoading}
               pending={arePersonsPending}
               errorMessage={errorMessages.paidBy}
               customLabel="Paid By"

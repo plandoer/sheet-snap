@@ -3,12 +3,12 @@ import { useGroupContext } from "@/context/GroupContext";
 import { Group } from "@/models/group";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import GroupEditModal from "./GroupEditModal";
 import GroupsModal from "./GroupsModal";
 
-export default function GroupButton() {
-  const { currentGroup } = useGroupContext();
+export default function GroupPicker() {
+  const { currentGroup, isPending } = useGroupContext();
 
   const [selectedGroup, setSelectedGroup] = useState<Group | null>(null);
   const [showGroupsModal, setShowGroupsModal] = useState(false);
@@ -28,7 +28,10 @@ export default function GroupButton() {
         style={styles.container}
         onPress={() => setShowGroupsModal(true)}
       >
-        <Text style={styles.label}>{currentGroup?.name ?? "No Group"}</Text>
+        {isPending && <View style={styles.skeleton} />}
+        {!isPending && (
+          <Text style={styles.label}>{currentGroup?.name ?? "No Group"}</Text>
+        )}
         <Ionicons
           name="chevron-down"
           size={28}
@@ -65,5 +68,11 @@ const styles = StyleSheet.create({
   label: {
     color: GLOBAL_STYLES.colors.textStrong,
     fontSize: 18,
+  },
+  skeleton: {
+    width: 96,
+    height: 14,
+    borderRadius: 999,
+    backgroundColor: GLOBAL_STYLES.colors.neutralBackground,
   },
 });
