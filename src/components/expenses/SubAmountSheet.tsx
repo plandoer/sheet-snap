@@ -1,6 +1,5 @@
 import { GLOBAL_STYLES } from "@/constants/global-styles";
 import { getSanitizedNumericValue } from "@/utils/validationUtils";
-import { Ionicons } from "@expo/vector-icons";
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
@@ -71,7 +70,12 @@ export default function SubAmountSheet({ onAdd, ref }: Props) {
       <BottomSheetView style={styles.sheetContent}>
         {/* Header */}
         <View style={styles.sheetHeader}>
-          <Text style={styles.sheetTitle}>Add Sub Amount</Text>
+          <View style={styles.sheetTitleContainer}>
+            <Text style={styles.sheetTitle}>Break Down Amount</Text>
+            <Text style={styles.sheetSubtitle}>
+              Items add up to your final total
+            </Text>
+          </View>
           {/* Close Button */}
           <IconButton name="close" color="gray" onPress={handleClose} />
         </View>
@@ -97,7 +101,7 @@ export default function SubAmountSheet({ onAdd, ref }: Props) {
             style={styles.fieldInput}
             value={reasonValue}
             onChangeText={setReasonValue}
-            placeholder="e.g. tax, tip..."
+            placeholder="e.g. Food, Tax, Tip..."
             placeholderTextColor={GLOBAL_STYLES.colors.placeholderText}
             maxLength={50}
           />
@@ -110,15 +114,9 @@ export default function SubAmountSheet({ onAdd, ref }: Props) {
           onPress={handleAdd}
           disabled={disabled}
           accessibilityRole="button"
-          accessibilityLabel="Add sub amount"
+          accessibilityLabel="Add to Total"
         >
-          <Ionicons
-            name="add"
-            size={18}
-            color={GLOBAL_STYLES.colors.white}
-            style={styles.addButtonIcon}
-          />
-          <Text style={styles.addButtonText}>Add Sub Amount</Text>
+          <Text style={styles.addButtonText}>Add to Total</Text>
         </TouchableOpacity>
       </BottomSheetView>
     </BottomSheetModal>
@@ -147,10 +145,19 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 24,
   },
+  sheetTitleContainer: {
+    flex: 1,
+    marginRight: 12,
+  },
   sheetTitle: {
     fontSize: 18,
     fontWeight: "700",
     color: GLOBAL_STYLES.colors.textInk,
+  },
+  sheetSubtitle: {
+    marginTop: 4,
+    fontSize: 13,
+    color: GLOBAL_STYLES.colors.textSubtle,
   },
   fieldContainer: {
     marginBottom: 20,
@@ -180,9 +187,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 15,
     borderRadius: 12,
-  },
-  addButtonIcon: {
-    marginRight: 6,
   },
   addButtonText: {
     fontSize: 16,

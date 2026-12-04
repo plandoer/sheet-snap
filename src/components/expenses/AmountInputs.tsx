@@ -3,7 +3,13 @@ import { SubAmount } from "@/models/subAmount";
 import getTotalAmount from "@/utils/calculateUtils";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useRef } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { FormInput } from "../expenseForm/FormInput";
 import SubAmountSheet, { SubAmountSheetRef } from "./SubAmountSheet";
 
@@ -62,7 +68,7 @@ export default function AmountInputs({
             errorMessage={errorMessage}
             value={hasSubAmounts ? totalAmount : amount}
             setValue={onAmountChange}
-            label="Amount"
+            label={hasSubAmounts ? "Total Amount" : "Amount"}
             placeholder="Enter amount"
             keyboardType="numeric"
             maxLength={10}
@@ -73,16 +79,13 @@ export default function AmountInputs({
         {/* Add sub amount button */}
         <TouchableOpacity
           activeOpacity={0.8}
-          style={styles.amountPlusButton}
+          style={styles.breakdownButton}
           onPress={openSubAmountDialog}
           accessibilityRole="button"
-          accessibilityLabel="Add sub amount"
+          accessibilityLabel="Break down amount"
         >
-          <Ionicons
-            name="add"
-            size={24}
-            color={GLOBAL_STYLES.colors.backgroundColor}
-          />
+          <Ionicons name="add" size={20} color={GLOBAL_STYLES.colors.white} />
+          <Text style={styles.breakdownButtonText}>Break down</Text>
         </TouchableOpacity>
       </View>
 
@@ -108,7 +111,7 @@ export default function AmountInputs({
                 <View style={styles.subAmountContent}>
                   {/* Sub Amount */}
                   <Text style={styles.subAmountReason} numberOfLines={1}>
-                    {subAmount.reason || `Sub Amount ${index + 1}`}
+                    {subAmount.reason || `Item ${index + 1}`}
                   </Text>
 
                   {/* Sub Amount Value */}
@@ -118,19 +121,21 @@ export default function AmountInputs({
                 </View>
 
                 {/* Remove */}
-                <TouchableOpacity
-                  activeOpacity={0.8}
-                  style={styles.removeButton}
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.removeButton,
+                    pressed && { opacity: 0.6 },
+                  ]}
                   onPress={() => handleRemove(subAmount.id)}
                   accessibilityRole="button"
                   accessibilityLabel="Remove sub amount"
                 >
                   <Ionicons
-                    name="remove"
+                    name="trash"
                     size={18}
-                    color={GLOBAL_STYLES.colors.white}
+                    color={GLOBAL_STYLES.colors.danger}
                   />
-                </TouchableOpacity>
+                </Pressable>
               </View>
             );
           })}
@@ -154,14 +159,21 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: 12,
   },
-  amountPlusButton: {
-    width: 44,
+  breakdownButton: {
     height: 44,
-    borderRadius: 22,
+    flexDirection: "row",
+    borderRadius: 8,
     backgroundColor: GLOBAL_STYLES.colors.primary,
     alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: 12,
+    gap: 8,
     marginBottom: 24,
+  },
+  breakdownButtonText: {
+    color: GLOBAL_STYLES.colors.white,
+    fontSize: 14,
+    fontWeight: "600",
   },
   subAmountsList: {
     marginTop: -12,
@@ -223,8 +235,6 @@ const styles = StyleSheet.create({
   removeButton: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: GLOBAL_STYLES.colors.disableText,
     alignItems: "center",
     justifyContent: "center",
   },
