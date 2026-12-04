@@ -111,7 +111,7 @@ export default function AmountInputs({
                 <View style={styles.subAmountContent}>
                   {/* Sub Amount */}
                   <Text style={styles.subAmountReason} numberOfLines={1}>
-                    {subAmount.reason}
+                    {subAmount.reason || `Item ${index + 1}`}
                   </Text>
 
                   {/* Sub Amount Value */}
@@ -122,7 +122,10 @@ export default function AmountInputs({
 
                 {/* Remove */}
                 <Pressable
-                  style={styles.removeButton}
+                  style={({ pressed }) => [
+                    styles.removeButton,
+                    pressed && { opacity: 0.6 },
+                  ]}
                   onPress={() => handleRemove(subAmount.id)}
                   accessibilityRole="button"
                   accessibilityLabel="Remove sub amount"
