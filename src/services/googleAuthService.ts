@@ -14,6 +14,24 @@ export const googleAuthService = {
     return pendingTokens;
   },
 
+  async requestDriveFileAccess() {
+    try {
+      const response = await GoogleSignin.addScopes({
+        scopes: ["https://www.googleapis.com/auth/drive.file"],
+      });
+
+      if (!response) {
+        const error = new Error("Google Drive access was not granted");
+        error.name = ErrorType.DRIVE_ACCESS_DENIED;
+        throw error;
+      }
+    } catch {
+      const error = new Error("Google Drive access was not granted");
+      error.name = ErrorType.DRIVE_ACCESS_DENIED;
+      throw error;
+    }
+  },
+
   init() {
     GoogleSignin.configure({
       // iOS Client ID

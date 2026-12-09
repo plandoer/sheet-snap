@@ -235,6 +235,18 @@ export function getErrorInfo(error: unknown): ErrorInfo {
           title: "Failed to Create Sheet Selection",
           message: "We couldn't create the sheet selection. Please try again.",
         };
+      case ErrorType.FAILED_TO_CREATE_SPREADSHEET:
+        return {
+          title: "Failed to Create Expense Sheet",
+          message:
+            "We couldn't create the expense sheet in Google Drive. Please try again.",
+        };
+      case ErrorType.DRIVE_ACCESS_DENIED:
+        return {
+          title: "Google Drive Access Required",
+          message:
+            "Allow Google Drive access to create an expense sheet from the template.",
+        };
       default:
         return {
           title: "Internal Error",
