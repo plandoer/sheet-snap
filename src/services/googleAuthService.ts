@@ -15,17 +15,28 @@ export const googleAuthService = {
   },
 
   async requestDriveFileAccess() {
+    let response: Awaited<ReturnType<typeof GoogleSignin.addScopes>>;
     try {
-      const response = await GoogleSignin.addScopes({
+      response = await GoogleSignin.addScopes({
         scopes: ["https://www.googleapis.com/auth/drive.file"],
       });
-
-      if (!response) {
-        const error = new Error("Google Drive access was not granted");
-        error.name = ErrorType.DRIVE_ACCESS_DENIED;
-        throw error;
+    } catch (error) {
+      if (error instanceof Error && error.message === "Failed to add scopes.") {
+        const consentError = new Error("Google Drive access was not granted");
+        consentError.name = ErrorType.DRIVE_ACCESS_DENIED;
+        throw consentError;
       }
-    } catch {
+
+      throw error;
+    }
+
+    if (!response) {
+      const error = new Error("No signed-in Google user is available");
+      error.name = ErrorType.FAILED_TO_GET_CURRENT_USER;
+      throw error;
+    }
+
+    if (response.type === "cancelled") {
       const error = new Error("Google Drive access was not granted");
       error.name = ErrorType.DRIVE_ACCESS_DENIED;
       throw error;

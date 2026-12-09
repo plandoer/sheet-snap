@@ -1,6 +1,5 @@
 import { GLOBAL_STYLES } from "@/constants/global-styles";
 import { useUpdateSpreadsheetSheetSelection } from "@/hooks/useSpreadsheetSheetSelection";
-import { ErrorType } from "@/models/enums/errorType";
 import { googleAuthService } from "@/services/googleAuthService";
 import { googleSheetService } from "@/services/googleSheetService";
 import { getErrorInfo } from "@/utils/errorUtils";
@@ -37,18 +36,22 @@ export default function ExpenseSheetCreator({ onComplete }: Props) {
       await googleAuthService.requestDriveFileAccess();
       setIsCreating(true);
 
-      const spreadsheet =
+      const { spreadsheet, sheet } =
         await googleSheetService.createExpenseSpreadsheetFromTemplate();
-      const sheets = await googleSheetService.fetchSheets(spreadsheet.id);
-      const firstSheet = sheets[0];
+      try {
+        await saveSheetSelection({ spreadsheet, sheet });
+      } catch (error) {
+        try {
+          await googleSheetService.deleteSpreadsheet(spreadsheet.id);
+        } catch (cleanupError) {
+          console.error(
+            "Failed to clean up the new expense spreadsheet",
+            cleanupError,
+          );
+        }
 
-      if (!firstSheet) {
-        const error = new Error("The new spreadsheet has no worksheets");
-        error.name = ErrorType.FAILED_TO_CREATE_SPREADSHEET;
         throw error;
       }
-
-      await saveSheetSelection({ spreadsheet, sheet: firstSheet });
       onComplete();
     } catch (error) {
       const errorInfo = getErrorInfo(error);

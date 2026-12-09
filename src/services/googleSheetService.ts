@@ -1,6 +1,7 @@
 import { ErrorType } from "@/models/enums/errorType";
 import type { GoogleSheet } from "@/models/googleSheet";
 import type { GoogleSpreadsheet } from "@/models/googleSpreadSheet";
+import type { SpreadsheetSheetSelection } from "@/models/spreadsheetSheetSelection";
 import { Asset } from "expo-asset";
 import expenseTemplate from "../../assets/templates/expense-template.xlsx";
 import { googleAuthService } from "./googleAuthService";
@@ -84,7 +85,7 @@ export const googleSheetService = {
     return data.files || [];
   },
 
-  async createExpenseSpreadsheetFromTemplate(): Promise<GoogleSpreadsheet> {
+  async deleteSpreadsheet(spreadsheetId: string): Promise<void> {
     const tokens = await googleAuthService.getTokens();
 
     if (!tokens.accessToken) {
@@ -93,23 +94,64 @@ export const googleSheetService = {
       throw error;
     }
 
-    const templateAsset = Asset.fromModule(expenseTemplate);
-    await templateAsset.downloadAsync();
+    const response = await fetch(
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(spreadsheetId)}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${tokens.accessToken}`,
+        },
+      },
+    );
 
-    if (!templateAsset.localUri) {
-      const error = new Error("Could not load the expense sheet template");
+    if (response.status === 401) {
+      const error = new Error("Google access token is invalid or revoked");
+      error.name = ErrorType.TOKEN_REVOKED;
+      throw error;
+    }
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      const error = new Error("Failed to delete expense spreadsheet", {
+        cause: errorText,
+      });
+      error.name = ErrorType.FAILED_TO_DELETE_SPREADSHEET;
+      throw error;
+    }
+  },
+
+  async createExpenseSpreadsheetFromTemplate(): Promise<SpreadsheetSheetSelection> {
+    const tokens = await googleAuthService.getTokens();
+
+    if (!tokens.accessToken) {
+      const error = new Error("No Google Access Token available");
+      error.name = ErrorType.NO_GOOGLE_ACCESS_TOKEN;
+      throw error;
+    }
+
+    let templateBlob: Blob;
+    try {
+      const templateAsset = Asset.fromModule(expenseTemplate);
+      await templateAsset.downloadAsync();
+
+      if (!templateAsset.localUri) {
+        throw new Error("Could not load the expense sheet template");
+      }
+
+      const templateResponse = await fetch(templateAsset.localUri);
+      if (!templateResponse.ok) {
+        throw new Error("Could not read the expense sheet template");
+      }
+
+      templateBlob = await templateResponse.blob();
+    } catch (cause) {
+      const error = new Error("Could not load the expense sheet template", {
+        cause,
+      });
       error.name = ErrorType.FAILED_TO_CREATE_SPREADSHEET;
       throw error;
     }
 
-    const templateResponse = await fetch(templateAsset.localUri);
-    if (!templateResponse.ok) {
-      const error = new Error("Could not read the expense sheet template");
-      error.name = ErrorType.FAILED_TO_CREATE_SPREADSHEET;
-      throw error;
-    }
-
-    const templateBlob = await templateResponse.blob();
     const boundary = `sheet-snap-${Date.now()}`;
     const body = new Blob(
       [
@@ -161,11 +203,35 @@ export const googleSheetService = {
       throw error;
     }
 
-    return {
+    const createdSpreadsheet: GoogleSpreadsheet = {
       id: spreadsheet.id,
       name: spreadsheet.name,
       modifiedTime: spreadsheet.modifiedTime ?? new Date().toISOString(),
     };
+
+    try {
+      const sheets = await this.fetchSheets(createdSpreadsheet.id);
+      const sheet = sheets[0];
+
+      if (!sheet) {
+        const error = new Error("The new spreadsheet has no worksheets");
+        error.name = ErrorType.FAILED_TO_CREATE_SPREADSHEET;
+        throw error;
+      }
+
+      return { spreadsheet: createdSpreadsheet, sheet };
+    } catch (error) {
+      try {
+        await this.deleteSpreadsheet(createdSpreadsheet.id);
+      } catch (cleanupError) {
+        console.error(
+          "Failed to clean up the new expense spreadsheet",
+          cleanupError,
+        );
+      }
+
+      throw error;
+    }
   },
 
   async appendToSheet(
