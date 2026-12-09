@@ -114,6 +114,7 @@ export default function SheetPicker() {
           isLoading={isSpreadsheetLoading}
           spreadsheets={spreadsheets}
           onClose={closeSpreadsheetModal}
+          onComplete={closeModals}
           onClick={handleOpenSheetModal}
         />
       )}

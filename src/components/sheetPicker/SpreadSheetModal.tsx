@@ -1,8 +1,10 @@
 import { GLOBAL_STYLES } from "@/constants/global-styles";
 import { GoogleSpreadsheet } from "@/models/googleSpreadSheet";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { Modal, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import IconButton from "../IconButton";
+import ExpenseSheetCreator from "./ExpenseSheetCreator";
 import SpreadSheetItems from "./SpreadSheetItems";
 
 interface Props {
@@ -10,6 +12,7 @@ interface Props {
   isLoading: boolean;
   spreadsheets: GoogleSpreadsheet[];
   onClose: () => void;
+  onComplete: () => void;
   onClick: (spreadsheet: GoogleSpreadsheet) => void;
 }
 
@@ -18,6 +21,7 @@ export default function SpreadSheetModal({
   isLoading,
   spreadsheets,
   onClose,
+  onComplete,
   onClick,
 }: Props) {
   return (
@@ -27,21 +31,22 @@ export default function SpreadSheetModal({
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          {/* Title */}
-          <Text style={styles.headerTitle}>Select a Google Sheet</Text>
+      <BottomSheetModalProvider>
+        <SafeAreaView style={styles.container}>
+          <View style={styles.header}>
+            <Text style={styles.headerTitle}>Select a Google Sheet</Text>
+            <IconButton name="close" color="black" onPress={onClose} />
+          </View>
 
-          {/* Close button */}
-          <IconButton name="close" color="black" onPress={onClose} />
-        </View>
+          <ExpenseSheetCreator onComplete={onComplete} />
 
-        <SpreadSheetItems
-          spreadsheets={spreadsheets}
-          isLoading={isLoading}
-          onClick={onClick}
-        />
-      </SafeAreaView>
+          <SpreadSheetItems
+            spreadsheets={spreadsheets}
+            isLoading={isLoading}
+            onClick={onClick}
+          />
+        </SafeAreaView>
+      </BottomSheetModalProvider>
     </Modal>
   );
 }

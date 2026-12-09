@@ -14,6 +14,35 @@ export const googleAuthService = {
     return pendingTokens;
   },
 
+  async requestDriveFileAccess() {
+    let response: Awaited<ReturnType<typeof GoogleSignin.addScopes>>;
+    try {
+      response = await GoogleSignin.addScopes({
+        scopes: ["https://www.googleapis.com/auth/drive.file"],
+      });
+    } catch (error) {
+      if (error instanceof Error && error.message === "Failed to add scopes.") {
+        const consentError = new Error("Google Drive access was not granted");
+        consentError.name = ErrorType.DRIVE_ACCESS_DENIED;
+        throw consentError;
+      }
+
+      throw error;
+    }
+
+    if (!response) {
+      const error = new Error("No signed-in Google user is available");
+      error.name = ErrorType.FAILED_TO_GET_CURRENT_USER;
+      throw error;
+    }
+
+    if (response.type === "cancelled") {
+      const error = new Error("Google Drive access was not granted");
+      error.name = ErrorType.DRIVE_ACCESS_DENIED;
+      throw error;
+    }
+  },
+
   init() {
     GoogleSignin.configure({
       // iOS Client ID
