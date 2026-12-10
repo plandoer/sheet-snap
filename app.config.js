@@ -4,33 +4,40 @@ module.exports = ({ config }) => {
   const invitationLinkBaseUrl =
     process.env.EXPO_PUBLIC_INVITATION_LINK_BASE_URL;
 
+  const mainName = "Sheet Snap";
+  const previewName = "Sheet Snap Preview";
+
+  const mainPackage = "com.plandoer.sheetsnap";
+  const previewPackage = "com.plandoer.sheetsnap.preview";
+
+  const mainIcon = "./assets/icons/adaptive-icon.png";
+  const previewIcon = "./assets/icons/adaptive-icon-preview.png";
+
+  const mainSplashIcon = "./assets/icons/splash-icon-dark.png";
+  const previewSplashIcon = "./assets/icons/splash-icon-dark-preview.png";
+  const mainSplashIconLight = "./assets/icons/splash-icon-light.png";
+  const previewSplashIconLight = "./assets/icons/splash-icon-light-preview.png";
+
+  const android = { ...config.android };
+
+  android.package = isPreview ? previewPackage : mainPackage;
+
+  android.adaptiveIcon = {
+    ...config.android.adaptiveIcon,
+    backgroundColor: "#ffffff",
+    foregroundImage: isPreview ? previewIcon : mainIcon,
+    monochromeImage: isPreview ? previewIcon : mainIcon,
+  };
+
+  const ios = { ...config.ios };
+
+  ios.bundleIdentifier = isPreview ? previewPackage : mainPackage;
+
   if (isEASBuild && !invitationLinkBaseUrl) {
     throw new Error(
       "EXPO_PUBLIC_INVITATION_LINK_BASE_URL is required for invitation links.",
     );
   }
-
-  const android = { ...config.android };
-  android.package = isPreview
-    ? "com.plandoer.sheetsnap.preview"
-    : "com.plandoer.sheetsnap";
-  android.adaptiveIcon = {
-    ...config.android.adaptiveIcon,
-    backgroundColor: "#ffffff",
-    foregroundImage: isPreview
-      ? "./assets/icons/adaptive-icon-preview.png"
-      : "./assets/icons/adaptive-icon.png",
-    monochromeImage: isPreview
-      ? "./assets/icons/adaptive-icon-preview.png"
-      : "./assets/icons/adaptive-icon.png",
-  };
-  const ios = { ...config.ios };
-  const splashIcon = isPreview
-    ? "./assets/icons/splash-icon-dark-preview.png"
-    : "./assets/icons/splash-icon-dark.png";
-  const splashIconLight = isPreview
-    ? "./assets/icons/splash-icon-light-preview.png"
-    : "./assets/icons/splash-icon-light.png";
 
   if (invitationLinkBaseUrl) {
     const invitationUrl = new URL(invitationLinkBaseUrl);
@@ -56,36 +63,33 @@ module.exports = ({ config }) => {
     ];
   }
 
-  const plugins = config.plugins.map((plugin) => {
-    if (!Array.isArray(plugin) || plugin[0] !== "expo-splash-screen") {
-      return plugin;
-    }
+  const splashIcon = isPreview ? previewSplashIcon : mainSplashIcon;
+  const splashIconLight = isPreview
+    ? previewSplashIconLight
+    : mainSplashIconLight;
 
-    return [
-      plugin[0],
+  const plugins = [
+    ...config.plugins,
+    [
+      "expo-splash-screen",
       {
-        ...plugin[1],
         image: splashIcon,
+        imageWidth: 200,
+        resizeMode: "contain",
+        backgroundColor: "#ffffff",
         dark: {
-          ...plugin[1].dark,
           image: splashIconLight,
+          backgroundColor: "#000000",
         },
       },
-    ];
-  });
+    ],
+  ];
 
   return {
     ...config,
-    name: isPreview ? "Sheet Snap Preview" : "Sheet Snap",
-    icon: isPreview
-      ? "./assets/icons/adaptive-icon-preview.png"
-      : "./assets/icons/adaptive-icon.png",
-    ios: {
-      ...ios,
-      bundleIdentifier: isPreview
-        ? "com.plandoer.sheetsnap.preview"
-        : "com.plandoer.sheetsnap",
-    },
+    name: isPreview ? previewName : mainName,
+    icon: isPreview ? previewIcon : mainIcon,
+    ios,
     android,
     plugins,
   };
