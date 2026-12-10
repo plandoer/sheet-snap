@@ -18,19 +18,6 @@
     "plugins": [
       "@react-native-google-signin/google-signin",
       "expo-router",
-      [
-        "expo-splash-screen",
-        {
-          "image": "./assets/icons/splash-icon-dark.png",
-          "imageWidth": 200,
-          "resizeMode": "contain",
-          "backgroundColor": "#ffffff",
-          "dark": {
-            "image": "./assets/icons/splash-icon-light.png",
-            "backgroundColor": "#000000"
-          }
-        }
-      ],
       "expo-sqlite",
       "expo-asset"
     ],
