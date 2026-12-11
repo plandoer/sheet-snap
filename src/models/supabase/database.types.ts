@@ -41,6 +41,7 @@ export type Database = {
           id: string;
           name: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           group_id: string;
@@ -70,6 +71,7 @@ export type Database = {
           id: string;
           person_id: string;
         };
+        ComputedFields: never;
         Insert: {
           amount: string;
           expense_id: string;
@@ -115,6 +117,7 @@ export type Database = {
           reason: string | null;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           amount: string;
           category_id: string;
@@ -176,6 +179,7 @@ export type Database = {
           joined_at: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           group_id: string;
           id?: string;
@@ -206,6 +210,7 @@ export type Database = {
           name: string;
           owner_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -229,6 +234,7 @@ export type Database = {
           id: string;
           name: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           group_id: string;
@@ -258,6 +264,7 @@ export type Database = {
           name: string | null;
           photo: string | null;
         };
+        ComputedFields: never;
         Insert: {
           email?: string | null;
           id: string;
@@ -281,7 +288,9 @@ export type Database = {
           spreadsheet_id: string;
           spreadsheet_modified_time: string;
           spreadsheet_name: string;
+          user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           group_id: string;
           sheet_id: number;
@@ -290,6 +299,7 @@ export type Database = {
           spreadsheet_id: string;
           spreadsheet_modified_time: string;
           spreadsheet_name: string;
+          user_id: string;
         };
         Update: {
           group_id?: string;
@@ -299,14 +309,15 @@ export type Database = {
           spreadsheet_id?: string;
           spreadsheet_modified_time?: string;
           spreadsheet_name?: string;
+          user_id?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "spreadsheet_sheet_selections_group_id_fkey";
-            columns: ["group_id"];
-            isOneToOne: true;
-            referencedRelation: "groups";
-            referencedColumns: ["id"];
+            foreignKeyName: "spreadsheet_sheet_selections_group_member_fkey";
+            columns: ["group_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "group_members";
+            referencedColumns: ["group_id", "user_id"];
           },
         ];
       };
@@ -317,6 +328,7 @@ export type Database = {
           id: string;
           reason: string | null;
         };
+        ComputedFields: never;
         Insert: {
           amount: string;
           expense_id: string;

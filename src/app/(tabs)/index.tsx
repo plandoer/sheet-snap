@@ -1,6 +1,6 @@
 import ExpenseForm from "@/components/expenseForm/ExpenseForm";
 import ExpenseFormHeader from "@/components/expenseForm/ExpenseFormHeader";
-import { useGroupContext } from "@/context/GroupContext";
+import { useCurrentSpreadsheetSheetSelection } from "@/hooks/useSpreadsheetSheetSelection";
 import { Expense } from "@/models/expense";
 import { getErrorInfo } from "@/utils/errorUtils";
 import { handleAppendToSheet } from "@/utils/formUtils";
@@ -8,7 +8,7 @@ import { useState } from "react";
 import { Alert } from "react-native";
 
 export default function QuickAddScreen() {
-  const { currentGroup } = useGroupContext();
+  const { data: selectedSheet } = useCurrentSpreadsheetSheetSelection();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formKey, setFormKey] = useState(0);
@@ -17,10 +17,7 @@ export default function QuickAddScreen() {
     try {
       setIsSubmitting(true);
 
-      await handleAppendToSheet(
-        [expense],
-        currentGroup?.spreadsheetSheetSelection,
-      );
+      await handleAppendToSheet([expense], selectedSheet);
       resetForm();
 
       Alert.alert("Success", "Data saved to Google Sheet successfully!");

@@ -1,23 +1,40 @@
 import { useGroupContext } from "@/context/GroupContext";
+import { useUser } from "@/context/UserContext";
 import { SpreadsheetSheetSelection } from "@/models/spreadsheetSheetSelection";
 import { spreadsheetSheetSelectionService } from "@/services/spreadsheetSheetSelectionService";
-import { mapSheetSelectionToGroup } from "@/utils/spreadsheetSheetSelectionUtils";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+export function useCurrentSpreadsheetSheetSelection() {
+  const { user } = useUser();
+  const { currentGroup } = useGroupContext();
+  const groupId = currentGroup?.id ?? "";
+
+  return useQuery({
+    enabled: !!groupId && !!user,
+    queryKey: ["spreadsheetSheetSelection", groupId, user?.id],
+    queryFn: () => spreadsheetSheetSelectionService.getCurrent(groupId),
+  });
+}
 
 export function useUpdateSpreadsheetSheetSelection() {
-  const { currentGroup, updateAndPersistCurrentGroup } = useGroupContext();
+  const { user } = useUser();
+  const { currentGroup } = useGroupContext();
+  const queryClient = useQueryClient();
   const groupId = currentGroup?.id ?? "";
 
   return useMutation({
-    mutationFn: (sheetSelection: SpreadsheetSheetSelection) =>
-      spreadsheetSheetSelectionService.save(groupId, sheetSelection),
+    mutationFn: (sheetSelection: SpreadsheetSheetSelection) => {
+      if (!groupId || !user) {
+        throw new Error("A current user and group are required");
+      }
+      return spreadsheetSheetSelectionService.save(groupId, sheetSelection);
+    },
     onSuccess: (sheetSelection: SpreadsheetSheetSelection) => {
-      if (currentGroup) {
-        const updatedGroup = mapSheetSelectionToGroup(
-          currentGroup,
+      if (groupId && user) {
+        queryClient.setQueryData(
+          ["spreadsheetSheetSelection", groupId, user.id],
           sheetSelection,
         );
-        updateAndPersistCurrentGroup(updatedGroup);
       }
     },
   });
