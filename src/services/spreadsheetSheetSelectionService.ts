@@ -19,7 +19,7 @@ export const spreadsheetSheetSelectionService = {
       const customError = new Error("Failed to fetch spreadsheet selection", {
         cause: error,
       });
-      customError.name = ErrorType.FAILED_TO_FETCH_PROFILES;
+      customError.name = ErrorType.FAILED_TO_FETCH_SHEET_SELECTION;
       throw customError;
     }
 

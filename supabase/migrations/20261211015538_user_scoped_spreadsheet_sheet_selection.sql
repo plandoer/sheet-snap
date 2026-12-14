@@ -43,6 +43,21 @@ join public.group_members gm on gm.group_id = s.group_id;
 
 drop table public.group_spreadsheet_sheet_selections;
 
+create function public.prevent_spreadsheet_sheet_selection_scope_change()
+returns trigger language plpgsql set search_path = public as $$
+begin
+	if new.user_id is distinct from old.user_id
+		or new.group_id is distinct from old.group_id then
+		raise exception 'Spreadsheet sheet selection scope cannot be changed' using errcode = '42501';
+	end if;
+	return new;
+end;
+$$;
+
+create trigger prevent_spreadsheet_sheet_selection_scope_change
+	before update on public.spreadsheet_sheet_selections
+	for each row execute function public.prevent_spreadsheet_sheet_selection_scope_change();
+
 alter table public.spreadsheet_sheet_selections enable row level security;
 
 create policy spreadsheet_sheet_selections_owner_read
