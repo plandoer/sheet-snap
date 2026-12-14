@@ -2,6 +2,8 @@ drop trigger prevent_spreadsheet_sheet_selection_group_change
 	on public.spreadsheet_sheet_selections;
 alter table public.spreadsheet_sheet_selections
 	rename to group_spreadsheet_sheet_selections;
+alter index public.spreadsheet_sheet_selections_pkey
+	rename to group_spreadsheet_sheet_selections_pkey;
 
 create table public.spreadsheet_sheet_selections (
 	user_id uuid not null,
