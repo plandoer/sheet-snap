@@ -1,0 +1,28 @@
+name: Build Android Preview with EAS
+
+on: workflow_dispatch
+
+permissions:
+    contents: read
+
+concurrency:
+    group: eas-android-preview
+    cancel-in-progress: false
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #7.0.1
+              with:
+                  ref: dev
+                  persist-credentials: false
+
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce #v7.2.0
+              with:
+                  node-version: 24
+
+            - name: Build Android preview
+              env:
+                  EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+              run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive
