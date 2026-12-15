@@ -25,9 +25,9 @@ jobs:
             - name: Build Android production
               env:
                   EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-              run: npx --yes eas-cli@latest build --platform android --profile production --non-interactive
+              run: npx --yes eas-cli@27.5.0 build --platform android --profile production --non-interactive
 
             - name: Submit Android production to Google Play
               env:
                   EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-              run: npx --yes eas-cli@latest submit --platform android --profile production --latest --non-interactive
+              run: npx --yes eas-cli@27.5.0 submit --platform android --profile production --latest --non-interactive

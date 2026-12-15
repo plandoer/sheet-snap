@@ -25,4 +25,4 @@ jobs:
             - name: Build Android preview
               env:
                   EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-              run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive
+              run: npx --yes eas-cli@27.5.0 build --platform android --profile preview --non-interactive
