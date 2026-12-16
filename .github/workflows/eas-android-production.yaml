@@ -1,0 +1,30 @@
+name: Build and Submit Android Production with EAS
+
+on: workflow_dispatch
+
+permissions:
+    contents: read
+
+concurrency:
+    group: eas-android-production
+    cancel-in-progress: false
+
+jobs:
+    build-and-submit:
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        environment: production
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #7.0.1
+              with:
+                  ref: main
+                  persist-credentials: false
+
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce #v7.2.0
+              with:
+                  node-version: 24
+
+            - name: Build and submit Android production
+              env:
+                  EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+              run: npx --yes eas-cli@27.5.0 build --platform android --profile production --auto-submit --non-interactive
