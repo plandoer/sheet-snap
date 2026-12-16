@@ -32,7 +32,7 @@ export const groupService = {
   async getAll(): Promise<Group[]> {
     const { data: groupRows, error } = await supabase
       .from("groups")
-      .select("*, group_members(*), spreadsheet_sheet_selections(*)")
+      .select("*, group_members(*)")
       .order("created_at", { ascending: true });
 
     if (error) {
@@ -50,19 +50,14 @@ export const groupService = {
     );
     const profiles = await profileService.getByUserIds(allMemberIds);
     return groupRows.map((group) =>
-      toGroup(
-        group,
-        group.group_members,
-        profiles,
-        group.spreadsheet_sheet_selections,
-      ),
+      toGroup(group, group.group_members, profiles),
     );
   },
 
   async getById(id: string): Promise<Group> {
     const { data: group, error } = await supabase
       .from("groups")
-      .select("*, group_members(*), spreadsheet_sheet_selections(*)")
+      .select("*, group_members(*)")
       .eq("id", id)
       .single();
 
@@ -79,12 +74,7 @@ export const groupService = {
       ...group.group_members.map((member) => member.user_id),
     ];
     const profiles = await profileService.getByUserIds(memberIds);
-    return toGroup(
-      group,
-      group.group_members,
-      profiles,
-      group.spreadsheet_sheet_selections,
-    );
+    return toGroup(group, group.group_members, profiles);
   },
 
   async update(id: string, name: string): Promise<void> {

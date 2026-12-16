@@ -1,8 +1,8 @@
-import { useGroupContext } from "@/context/GroupContext";
 import {
   useArchiveExpenses,
   useExpensesByCurrentGroup,
 } from "@/hooks/useExpense";
+import { useCurrentSpreadsheetSheetSelection } from "@/hooks/useSpreadsheetSheetSelection";
 import { ErrorType } from "@/models/enums/errorType";
 import { Expense } from "@/models/expense";
 import { getErrorInfo } from "@/utils/errorUtils";
@@ -28,9 +28,7 @@ export default function ExpenseExporter() {
 
   const { mutateAsync: archiveExpenses } = useArchiveExpenses();
 
-  const { currentGroup } = useGroupContext();
-
-  const selectedSheet = currentGroup?.spreadsheetSheetSelection;
+  const { data: selectedSheet } = useCurrentSpreadsheetSheetSelection();
   const spreadsheetName = selectedSheet?.spreadsheet.name ?? "";
   const sheetName = selectedSheet?.sheet.properties.title ?? "";
   const sheetTitle = `${spreadsheetName} - ${sheetName}`;
