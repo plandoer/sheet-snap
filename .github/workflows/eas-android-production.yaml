@@ -13,6 +13,7 @@ jobs:
     build-and-submit:
         if: github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
+        environment: production
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #7.0.1
               with:
@@ -23,12 +24,7 @@ jobs:
               with:
                   node-version: 24
 
-            - name: Build Android production
+            - name: Build and submit Android production
               env:
                   EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-              run: npx --yes eas-cli@27.5.0 build --platform android --profile production --non-interactive
-
-            - name: Submit Android production to Google Play
-              env:
-                  EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-              run: npx --yes eas-cli@27.5.0 submit --platform android --profile production --latest --non-interactive
+              run: npx --yes eas-cli@27.5.0 build --platform android --profile production --auto-submit --non-interactive
