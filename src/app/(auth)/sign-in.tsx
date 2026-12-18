@@ -1,19 +1,19 @@
-import Button from "@/components/Buttton";
+import Button from "@/components/Button";
 import { GLOBAL_STYLES } from "@/constants/global-styles";
-import { useLogin } from "@/hooks/useLogin";
+import { useSignIn } from "@/hooks/useSignIn";
 import { getErrorInfo } from "@/utils/errorUtils";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { ActivityIndicator, Alert, StyleSheet, Text, View } from "react-native";
 
 export default function SignInScreen() {
-  const { isLoading, login } = useLogin();
+  const { isLoading, signIn } = useSignIn();
 
   let btnIcon = null;
   let btnText = null;
 
-  async function handleLogin() {
+  async function handleSignIn() {
     try {
-      await login();
+      await signIn();
     } catch (error) {
       const errorInfo = getErrorInfo(error);
       Alert.alert(errorInfo.title, errorInfo.message);
@@ -37,7 +37,7 @@ export default function SignInScreen() {
         style={styles.googleIcon}
       />
     );
-    btnText = "Login with Google";
+    btnText = "Sign in with Google";
   }
 
   return (
@@ -60,11 +60,11 @@ export default function SignInScreen() {
           <Text style={styles.googleSheetText}>Google Sheets</Text>
         </Text>
 
-        {/* Login Button */}
-        <Button onPress={handleLogin} disabled={isLoading}>
+        {/* Sign in Button */}
+        <Button onPress={handleSignIn} disabled={isLoading}>
           <View style={styles.buttonWrapper}>
             {btnIcon}
-            <Text style={styles.loginButtonText}>{btnText}</Text>
+            <Text style={styles.signInButtonText}>{btnText}</Text>
           </View>
         </Button>
       </View>
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
   },
-  loginButtonText: {
+  signInButtonText: {
     color: GLOBAL_STYLES.colors.white,
     fontSize: 16,
     fontWeight: "600",

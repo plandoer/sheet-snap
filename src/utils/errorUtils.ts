@@ -4,10 +4,10 @@ import { ErrorInfo } from "@/models/errorInfo";
 export function getErrorInfo(error: unknown): ErrorInfo {
   if (error instanceof Error) {
     switch (error.name) {
-      case ErrorType.LOGIN_CANCELLED:
+      case ErrorType.SIGN_IN_CANCELLED:
         return {
           title: "👋 Hey",
-          message: "Please login to continue using the app.",
+          message: "Please sign in to continue using the app.",
         };
       case ErrorType.PLAY_SERVICES_UNAVAILABLE:
         return {

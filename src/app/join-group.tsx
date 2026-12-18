@@ -1,4 +1,4 @@
-import Button from "@/components/Buttton";
+import Button from "@/components/Button";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import { GLOBAL_STYLES } from "@/constants/global-styles";
 import { useGroupContext } from "@/context/GroupContext";

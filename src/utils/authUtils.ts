@@ -23,7 +23,7 @@ export async function initCurrentUser(): Promise<User | null> {
   return user;
 }
 
-export async function handleLogin(): Promise<User> {
+export async function handleSignIn(): Promise<User> {
   const googleUser = await googleAuthService.signIn();
 
   const supabaseUserId = await supabaseAuthService.signInAndGetUserId(
@@ -39,7 +39,7 @@ export async function handleLogin(): Promise<User> {
   return user;
 }
 
-export async function handleLogout() {
+export async function handleSignOut() {
   const [googleResult, supabaseResult] = await Promise.allSettled([
     googleAuthService.signOut(),
     supabaseAuthService.signOut(),

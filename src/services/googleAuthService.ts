@@ -105,8 +105,8 @@ export const googleAuthService = {
       const response = await GoogleSignin.signIn();
 
       if (response.type === "cancelled") {
-        const error = new Error("Login cancelled by user");
-        error.name = ErrorType.LOGIN_CANCELLED;
+        const error = new Error("Sign in cancelled by user");
+        error.name = ErrorType.SIGN_IN_CANCELLED;
         throw error;
       }
 

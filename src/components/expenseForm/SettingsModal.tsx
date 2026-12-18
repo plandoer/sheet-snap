@@ -1,5 +1,5 @@
 import { GLOBAL_STYLES } from "@/constants/global-styles";
-import { useLogin } from "@/hooks/useLogin";
+import { useSignIn } from "@/hooks/useSignIn";
 import { User } from "@/models/user";
 import { getErrorInfo } from "@/utils/errorUtils";
 import { MaterialIcons } from "@expo/vector-icons";
@@ -28,7 +28,7 @@ interface Props {
 }
 
 export default function SettingsModal({ visible, onClose, user }: Props) {
-  const { logout } = useLogin();
+  const { logout } = useSignIn();
 
   const items: SettingItem[] = [
     {
