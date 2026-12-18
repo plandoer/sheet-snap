@@ -3,7 +3,7 @@ import { useUser } from "@/context/UserContext";
 import { handleSignIn, handleSignOut } from "@/utils/authUtils";
 import { useCallback, useState } from "react";
 
-export function useSignIn() {
+export function useAuth() {
   const [isLoading, setIsLoading] = useState(false);
   const { setUser } = useUser();
   const { resetCurrentGroup } = useGroupContext();

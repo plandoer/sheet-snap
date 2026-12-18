@@ -65,10 +65,10 @@ export async function handleSignOut() {
   }
 
   if (errors.length > 0) {
-    const customError = new Error("Logout failed.", {
+    const customError = new Error("Sign out failed.", {
       cause: errors.length === 1 ? errors[0] : errors,
     });
-    customError.name = ErrorType.LOGOUT_FAILED;
+    customError.name = ErrorType.SIGN_OUT_FAILED;
     throw customError;
   }
 }

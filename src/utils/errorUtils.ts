@@ -159,11 +159,11 @@ export function getErrorInfo(error: unknown): ErrorInfo {
           message:
             "Your previous submission is still being processed. Please wait a moment before trying again.",
         };
-      case ErrorType.LOGOUT_FAILED:
+      case ErrorType.SIGN_OUT_FAILED:
         return {
-          title: "Logout Failed",
+          title: "Sign Out Failed",
           message:
-            "We couldn't log you out. Please check your connection and try again.",
+            "We couldn't sign you out. Please check your connection and try again.",
         };
       case ErrorType.TOKEN_REVOKED:
         return {

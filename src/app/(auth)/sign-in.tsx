@@ -1,12 +1,12 @@
 import Button from "@/components/Button";
 import { GLOBAL_STYLES } from "@/constants/global-styles";
-import { useSignIn } from "@/hooks/useSignIn";
+import { useAuth } from "@/hooks/useSignIn";
 import { getErrorInfo } from "@/utils/errorUtils";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { ActivityIndicator, Alert, StyleSheet, Text, View } from "react-native";
 
 export default function SignInScreen() {
-  const { isLoading, signIn } = useSignIn();
+  const { isLoading, signIn } = useAuth();
 
   let btnIcon = null;
   let btnText = null;
