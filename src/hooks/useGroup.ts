@@ -5,7 +5,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 export function useCreateGroup() {
   const invalidateGroups = useInvalidateGroups();
   return useMutation({
-    mutationFn: (name: string) => groupService.create(name),
+    mutationFn: ({
+      name,
+      defaultCurrency,
+    }: {
+      name: string;
+      defaultCurrency: string;
+    }) => groupService.create(name, defaultCurrency),
     onSuccess: invalidateGroups,
   });
 }

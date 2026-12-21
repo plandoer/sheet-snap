@@ -1,4 +1,5 @@
 import { GLOBAL_STYLES } from "@/constants/global-styles";
+import { DEFAULT_CURRENCY } from "@/models/group";
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
@@ -8,6 +9,7 @@ import {
 import React, { Ref, useImperativeHandle, useRef, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import IconButton from "../IconButton";
+import CurrencySelector from "./CurrencySelector";
 
 export interface GroupSheetRef {
   present: () => void;
@@ -15,13 +17,16 @@ export interface GroupSheetRef {
 
 interface Props {
   ref?: Ref<GroupSheetRef>;
-  onSave: (name: string) => void;
+  onSave: (name: string, defaultCurrency: string) => void;
 }
 
 export default function GroupSheet({ ref, onSave }: Props) {
   const [nameValue, setNameValue] = useState("");
+  const [defaultCurrency, setDefaultCurrency] =
+    useState<string>(DEFAULT_CURRENCY);
+
   const sheetRef = useRef<BottomSheetModal | null>(null);
-  const disabled = !nameValue.trim();
+  const disabled = !nameValue.trim() || defaultCurrency === "";
 
   useImperativeHandle(ref, () => ({
     present: () => sheetRef.current?.present(),
@@ -35,9 +40,9 @@ export default function GroupSheet({ ref, onSave }: Props) {
   function handleAdd() {
     const nameTrimmed = nameValue.trim();
 
-    if (!nameTrimmed) return;
+    if (!nameTrimmed || defaultCurrency === "") return;
 
-    onSave(nameTrimmed);
+    onSave(nameTrimmed, defaultCurrency);
     handleClose();
   }
 
@@ -53,6 +58,7 @@ export default function GroupSheet({ ref, onSave }: Props) {
 
   function resetModal() {
     setNameValue("");
+    setDefaultCurrency(DEFAULT_CURRENCY);
   }
 
   return (
@@ -85,6 +91,11 @@ export default function GroupSheet({ ref, onSave }: Props) {
             maxLength={50}
           />
         </View>
+
+        <CurrencySelector
+          value={defaultCurrency}
+          onChange={setDefaultCurrency}
+        />
 
         {/* Add Button */}
         <TouchableOpacity

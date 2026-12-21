@@ -6,7 +6,7 @@ import { profileService } from "./profileService";
 import { supabase, supabaseAuthService } from "./supabaseAuthService";
 
 export const groupService = {
-  async create(name: string): Promise<void> {
+  async create(name: string, defaultCurrency: string): Promise<void> {
     const ownerId = await supabaseAuthService.getCurrentUserId();
     const trimmedName = name.trim();
 
@@ -16,9 +16,11 @@ export const groupService = {
       throw customError;
     }
 
-    const { error } = await supabase
-      .from("groups")
-      .insert({ owner_id: ownerId, name: trimmedName });
+    const { error } = await supabase.from("groups").insert({
+      owner_id: ownerId,
+      name: trimmedName,
+      default_currency: defaultCurrency,
+    });
 
     if (error) {
       const customError = new Error("Failed to create expense group", {

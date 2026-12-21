@@ -205,6 +205,7 @@ export type Database = {
       groups: {
         Row: {
           created_at: string;
+          default_currency: string | null;
           id: string;
           invitation_token: string | null;
           name: string;
@@ -213,6 +214,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          default_currency?: string | null;
           id?: string;
           invitation_token?: string | null;
           name: string;
@@ -220,6 +222,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          default_currency?: string | null;
           id?: string;
           invitation_token?: string | null;
           name?: string;
