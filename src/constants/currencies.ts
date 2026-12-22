@@ -1,3 +1,5 @@
+export const DEFAULT_CURRENCY = "THB";
+
 export interface Currency {
   id: number;
   code: string;

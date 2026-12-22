@@ -1,4 +1,6 @@
+import { DEFAULT_CURRENCY } from "@/constants/currencies";
 import { GLOBAL_STYLES } from "@/constants/global-styles";
+import { useGroupContext } from "@/context/GroupContext";
 import { useCategoriesByCurrentGroup } from "@/hooks/useCategory";
 import { usePersonsByCurrentGroup } from "@/hooks/usePerson";
 import { EachShare } from "@/models/eachShare";
@@ -44,6 +46,8 @@ export default function ExpenseForm({
 
   const draftAmount = useRef(draftExpense.amount);
   draftAmount.current = draftExpense.amount;
+
+  const { currentGroup } = useGroupContext();
 
   const { data: persons, isPending: arePersonsPending } =
     usePersonsByCurrentGroup();
@@ -112,6 +116,23 @@ export default function ExpenseForm({
   }, [expense, persons]);
 
   useEffect(() => {
+    if (expense) return;
+
+    if (!currentGroup) return;
+
+    function initializeCurrencyForNewExpense() {
+      if (!currentGroup) return;
+
+      setDraftExpense((prev) => ({
+        ...prev,
+        currency: currentGroup.defaultCurrency || DEFAULT_CURRENCY,
+      }));
+    }
+
+    initializeCurrencyForNewExpense();
+  }, [expense, currentGroup]);
+
+  useEffect(() => {
     if (expense) {
       setDraftExpense(expense);
     }
@@ -152,6 +173,7 @@ export default function ExpenseForm({
               errorMessage={errorMessages.amount}
               amount={draftExpense.amount}
               subAmounts={draftExpense.subAmounts}
+              currency={draftExpense.currency}
               onAmountChange={(value) => handleAmountChange(value)}
               onSubAmountsChange={(subAmounts) =>
                 handleValue(subAmounts, "subAmounts")

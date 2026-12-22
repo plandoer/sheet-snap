@@ -79,7 +79,11 @@ export const groupService = {
     return toGroup(group, group.group_members, profiles);
   },
 
-  async update(id: string, name: string): Promise<void> {
+  async update(
+    id: string,
+    name: string,
+    defaultCurrency: string,
+  ): Promise<void> {
     const trimmedName = name.trim();
     if (!trimmedName) {
       const groupError = new Error("Expense group name is required");
@@ -89,7 +93,10 @@ export const groupService = {
 
     const { data: group, error } = await supabase
       .from("groups")
-      .update({ name: trimmedName })
+      .update({
+        name: trimmedName,
+        default_currency: defaultCurrency,
+      })
       .eq("id", id)
       .select("*")
       .single();

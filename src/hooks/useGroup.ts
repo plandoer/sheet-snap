@@ -28,8 +28,15 @@ export function useGroups() {
 export function useUpdateGroup() {
   const invalidateGroups = useInvalidateGroups();
   return useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) =>
-      groupService.update(id, name),
+    mutationFn: ({
+      id,
+      name,
+      defaultCurrency,
+    }: {
+      id: string;
+      name: string;
+      defaultCurrency: string;
+    }) => groupService.update(id, name, defaultCurrency),
     onSuccess: invalidateGroups,
   });
 }

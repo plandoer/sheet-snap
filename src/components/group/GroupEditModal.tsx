@@ -1,6 +1,8 @@
+import { DEFAULT_CURRENCY } from "@/constants/currencies";
 import { GLOBAL_STYLES } from "@/constants/global-styles";
 import { useGroupContext } from "@/context/GroupContext";
 import { useUser } from "@/context/UserContext";
+import { useUpdateExpensesCurrency } from "@/hooks/useExpense";
 import {
   useDeleteGroup,
   useRemoveGroupMember,
@@ -29,6 +31,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import IconButton from "../IconButton";
 import LoadingOverlay from "../LoadingOverlay";
 import { FormInput } from "../expenseForm/FormInput";
+import CurrencySelector from "./CurrencySelector";
 import GroupMemberCard from "./GroupMemberCard";
 
 interface Props {
@@ -39,6 +42,7 @@ interface Props {
 
 export default function GroupEditModal({ group, visible, onClose }: Props) {
   const [groupName, setGroupName] = useState("");
+  const [defaultCurrency, setDefaultCurrency] = useState(DEFAULT_CURRENCY);
   const [members, setMembers] = useState<User[]>([]);
 
   const { user } = useUser();
@@ -48,23 +52,45 @@ export default function GroupEditModal({ group, visible, onClose }: Props) {
   const { mutateAsync: updateGroupAsync, isPending: isSaving } =
     useUpdateGroup();
 
+  const { mutateAsync: updateExpensesCurrencyAsync } =
+    useUpdateExpensesCurrency();
+
   const { mutateAsync: deleteGroupAsync } = useDeleteGroup();
 
   const { mutateAsync: removeMemberAsync, isPending: isRemovingMember } =
     useRemoveGroupMember();
 
   const isOwner = user?.id === group.owner.id;
+  const currencyChanged = defaultCurrency !== group.defaultCurrency;
 
   async function handleSave() {
     try {
-      await updateGroupAsync({ id: group.id, name: groupName });
-      if (group.id === currentGroup?.id) {
-        updateAndPersistCurrentGroup({ ...group, name: groupName });
+      await updateGroupAsync({
+        id: group.id,
+        name: groupName,
+        defaultCurrency,
+      });
+
+      if (currencyChanged) {
+        await updateExpensesCurrencyAsync(defaultCurrency);
       }
+
+      updateCurrentGroupIfCurrent();
+
       onClose();
     } catch (error) {
       const errorInfo = getErrorInfo(error);
       Alert.alert(errorInfo.title, errorInfo.message);
+    }
+  }
+
+  function updateCurrentGroupIfCurrent() {
+    if (group.id === currentGroup?.id) {
+      updateAndPersistCurrentGroup({
+        ...group,
+        name: groupName,
+        defaultCurrency,
+      });
     }
   }
 
@@ -149,6 +175,7 @@ export default function GroupEditModal({ group, visible, onClose }: Props) {
 
   function handleClose() {
     setGroupName(group.name);
+    setDefaultCurrency(group.defaultCurrency ?? DEFAULT_CURRENCY);
     setMembers(group.members);
     onClose();
   }
@@ -157,6 +184,7 @@ export default function GroupEditModal({ group, visible, onClose }: Props) {
     if (!visible) return;
 
     setGroupName(group.name);
+    setDefaultCurrency(group.defaultCurrency ?? DEFAULT_CURRENCY);
     setMembers(group.members);
   }, [visible, group]);
 
@@ -203,6 +231,34 @@ export default function GroupEditModal({ group, visible, onClose }: Props) {
             {/* Owner */}
             <Text style={styles.sectionLabel}>Owner</Text>
             <GroupMemberCard member={group.owner} />
+
+            {/* Default Currency Selector */}
+            <View style={styles.currencySelectorContainer}>
+              <CurrencySelector
+                value={defaultCurrency}
+                onChange={setDefaultCurrency}
+                disabled={!isOwner}
+                backgroundColor={GLOBAL_STYLES.colors.backgroundColor}
+                fieldContainerStyle={
+                  currencyChanged && styles.currencySelectorFieldWithNotice
+                }
+                labelStyle={styles.currencySelectorLabel}
+                selectButtonStyle={styles.currencySelectorButton}
+                selectedCodeStyle={styles.currencySelectorValue}
+              />
+              {currencyChanged && (
+                <View style={styles.currencyChangedNotice}>
+                  <Ionicons
+                    name="information-circle"
+                    size={20}
+                    color={GLOBAL_STYLES.colors.accentBlue}
+                  />
+                  <Text style={styles.currencyChangedNoticeText}>
+                    This changes the currency for all group expenses.
+                  </Text>
+                </View>
+              )}
+            </View>
 
             {/* Members List */}
             <Text style={styles.membersSectionLabel}>Members</Text>
@@ -311,6 +367,47 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     color: GLOBAL_STYLES.colors.textPrimary,
     marginBottom: 8,
+  },
+  currencySelectorContainer: {
+    marginTop: 20,
+  },
+  currencySelectorFieldWithNotice: {
+    marginBottom: 0,
+  },
+  currencySelectorLabel: {
+    fontSize: 16,
+    fontWeight: "500",
+    color: GLOBAL_STYLES.colors.textPrimary,
+    letterSpacing: 0,
+  },
+  currencySelectorButton: {
+    minHeight: 48,
+    borderRadius: 8,
+    borderColor: GLOBAL_STYLES.colors.borderColor,
+    paddingHorizontal: 16,
+  },
+  currencySelectorValue: {
+    fontSize: 16,
+    fontWeight: "400",
+    color: GLOBAL_STYLES.colors.textPrimary,
+  },
+  currencyChangedNotice: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: GLOBAL_STYLES.colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: GLOBAL_STYLES.colors.neutralBorder,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginTop: 6,
+  },
+  currencyChangedNoticeText: {
+    flex: 1,
+    marginLeft: 8,
+    fontSize: 13,
+    lineHeight: 18,
+    color: GLOBAL_STYLES.colors.textSubtle,
   },
   membersSectionLabel: {
     fontSize: 16,

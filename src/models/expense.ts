@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY } from "@/constants/currencies";
 import { Category } from "./category";
 import { EachShare } from "./eachShare";
 import { Person } from "./person";
@@ -13,7 +14,7 @@ export class Expense {
   reason: string = "";
   note: string = "";
   category: Category = new Category();
-  currency: string = "THB";
+  currency: string = DEFAULT_CURRENCY;
   paidBy: Person = new Person();
   excluded: boolean = false;
   isActive: boolean = true;

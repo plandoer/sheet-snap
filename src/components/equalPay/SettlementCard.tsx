@@ -32,7 +32,7 @@ export default function SettlementCard({ settlement }: Props) {
         <Text style={styles.payHighlightLabel}>Amount to settle</Text>
         {/* Settlement Amount */}
         <Text style={styles.payHighlightAmount}>
-          {settlement.amount.toLocaleString()} THB
+          {settlement.amount.toLocaleString()} {settlement.currency}
         </Text>
       </View>
     </View>

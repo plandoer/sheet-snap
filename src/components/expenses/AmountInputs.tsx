@@ -16,17 +16,19 @@ import SubAmountSheet, { SubAmountSheetRef } from "./SubAmountSheet";
 interface Props {
   amount: string;
   subAmounts: SubAmount[];
+  currency: string;
+  errorMessage?: string;
   onAmountChange: (value: string) => void;
   onSubAmountsChange: (subAmounts: SubAmount[]) => void;
-  errorMessage?: string;
 }
 
 export default function AmountInputs({
   amount,
   subAmounts,
+  currency,
+  errorMessage,
   onAmountChange,
   onSubAmountsChange,
-  errorMessage,
 }: Props) {
   const bottomSheetRef = useRef<SubAmountSheetRef | null>(null);
   const hasSubAmounts = subAmounts.length > 0;
@@ -116,7 +118,8 @@ export default function AmountInputs({
 
                   {/* Sub Amount Value */}
                   <Text style={styles.subAmountValue}>
-                    {(parseFloat(subAmount.amount) || 0).toLocaleString()} THB
+                    {(parseFloat(subAmount.amount) || 0).toLocaleString()}{" "}
+                    {currency}
                   </Text>
                 </View>
 

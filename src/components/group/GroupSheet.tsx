@@ -1,5 +1,5 @@
+import { DEFAULT_CURRENCY } from "@/constants/currencies";
 import { GLOBAL_STYLES } from "@/constants/global-styles";
-import { DEFAULT_CURRENCY } from "@/models/group";
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
@@ -95,6 +95,9 @@ export default function GroupSheet({ ref, onSave }: Props) {
         <CurrencySelector
           value={defaultCurrency}
           onChange={setDefaultCurrency}
+          labelStyle={styles.fieldLabel}
+          selectButtonStyle={styles.currencySelectorButton}
+          selectedCodeStyle={styles.currencySelectorValue}
         />
 
         {/* Add Button */}
@@ -162,6 +165,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 13,
     fontSize: 16,
+    color: GLOBAL_STYLES.colors.textInk,
+  },
+  currencySelectorButton: {
+    minHeight: 50,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+  },
+  currencySelectorValue: {
+    fontSize: 16,
+    fontWeight: "400",
     color: GLOBAL_STYLES.colors.textInk,
   },
   addButton: {

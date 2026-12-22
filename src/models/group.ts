@@ -1,6 +1,5 @@
+import { DEFAULT_CURRENCY } from "@/constants/currencies";
 import { User } from "./user";
-
-export const DEFAULT_CURRENCY = "THB";
 
 export class Group {
   id: string = "";
