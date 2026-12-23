@@ -33,9 +33,8 @@ export default function CurrencyPickerModal({
 
   const query = searchValue.trim().toLowerCase();
   const options = CURRENCIES.filter(
-    ({ country, code }) =>
-      country.toLowerCase().includes(query) ||
-      code.toLowerCase().includes(query),
+    ({ code, name }) =>
+      code.toLowerCase().includes(query) || name.toLowerCase().includes(query),
   );
 
   function handleClose() {
@@ -67,19 +66,17 @@ export default function CurrencyPickerModal({
             color={GLOBAL_STYLES.colors.textSubtle}
           />
 
-          {/* Search input field */}
           <TextInput
             style={styles.searchInput}
             value={searchValue}
             onChangeText={setSearchValue}
-            placeholder="Search country or code"
+            placeholder="Search currency name or code"
             placeholderTextColor={GLOBAL_STYLES.colors.placeholderText}
-            autoCapitalize="characters"
+            autoCapitalize="none"
             autoCorrect={false}
-            accessibilityLabel="Search countries and currency codes"
+            accessibilityLabel="Search currency names and codes"
           />
 
-          {/* Clear search button */}
           {searchValue.length > 0 && (
             <Pressable
               onPress={() => setSearchValue("")}
@@ -112,11 +109,10 @@ export default function CurrencyPickerModal({
               ]}
               onPress={() => handleSelect(item.code)}
               accessibilityRole="button"
-              accessibilityLabel={`${item.country}, ${item.code}`}
+              accessibilityLabel={`${item.name}, ${item.code}`}
               accessibilityState={{ selected: item === selectedCurrency }}
             >
-              <Text style={styles.optionFlag}>{item.flag}</Text>
-              <Text style={styles.optionCountry}>{item.country}</Text>
+              <Text style={styles.optionName}>{item.name}</Text>
               <Text style={styles.optionCode}>{item.code}</Text>
               {item === selectedCurrency && (
                 <MaterialCommunityIcons
@@ -186,11 +182,7 @@ const styles = StyleSheet.create({
   selectedOptionRow: {
     backgroundColor: GLOBAL_STYLES.colors.inputBackground,
   },
-  optionFlag: {
-    width: 42,
-    fontSize: 21,
-  },
-  optionCountry: {
+  optionName: {
     flex: 1,
     fontSize: 15,
     color: GLOBAL_STYLES.colors.textInk,

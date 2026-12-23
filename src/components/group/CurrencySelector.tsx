@@ -62,12 +62,9 @@ export default function CurrencySelector({
           onPress={() => setVisible(true)}
         >
           {selectedCurrency ? (
-            <>
-              <Text style={styles.selectedFlag}>{selectedCurrency.flag}</Text>
-              <Text style={[styles.selectedCode, selectedCodeStyle]}>
-                {selectedCurrency.code}
-              </Text>
-            </>
+            <Text style={[styles.selectedCode, selectedCodeStyle]}>
+              {selectedCurrency.code}
+            </Text>
           ) : (
             <Text style={[styles.placeholder, placeholderStyle]}>
               Choose currency
@@ -118,10 +115,6 @@ const styles = StyleSheet.create({
   },
   selectButtonDisabled: {
     opacity: 0.7,
-  },
-  selectedFlag: {
-    fontSize: 20,
-    marginRight: 10,
   },
   selectedCode: {
     fontSize: 13,
