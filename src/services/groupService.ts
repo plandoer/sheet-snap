@@ -110,6 +110,37 @@ export const groupService = {
     }
   },
 
+  async updateGroupAndAllExpensesCurrency(
+    id: string,
+    name: string,
+    defaultCurrency: string,
+  ): Promise<void> {
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      const groupError = new Error("Expense group name is required");
+      groupError.name = ErrorType.FAILED_TO_UPDATE_EXPENSE_GROUP;
+      throw groupError;
+    }
+
+    const { error } = await supabase.rpc(
+      "update_group_and_all_expenses_currency",
+      {
+        p_group_id: id,
+        p_name: trimmedName,
+        p_default_currency: defaultCurrency,
+      },
+    );
+
+    if (error) {
+      const customError = new Error(
+        "Failed to update expense group and expense currencies",
+        { cause: error },
+      );
+      customError.name = ErrorType.FAILED_TO_UPDATE_EXPENSE_GROUP;
+      throw customError;
+    }
+  },
+
   async joinByInvitationToken(token: string): Promise<Group> {
     const { data, error } = await supabase
       .rpc("join_group_by_invitation_token", { p_token: token })

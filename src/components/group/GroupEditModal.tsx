@@ -2,11 +2,11 @@ import { DEFAULT_CURRENCY } from "@/constants/currencies";
 import { GLOBAL_STYLES } from "@/constants/global-styles";
 import { useGroupContext } from "@/context/GroupContext";
 import { useUser } from "@/context/UserContext";
-import { useUpdateExpensesCurrency } from "@/hooks/useExpense";
 import {
   useDeleteGroup,
   useRemoveGroupMember,
   useUpdateGroup,
+  useUpdateGroupAndExpenseCurrencies,
 } from "@/hooks/useGroup";
 import { Group } from "@/models/group";
 import { User } from "@/models/user";
@@ -49,11 +49,15 @@ export default function GroupEditModal({ group, visible, onClose }: Props) {
   const { currentGroup, initCurrentGroup, updateAndPersistCurrentGroup } =
     useGroupContext();
 
-  const { mutateAsync: updateGroupAsync, isPending: isSaving } =
+  const { mutateAsync: updateGroupAsync, isPending: isSavingGroup } =
     useUpdateGroup();
 
-  const { mutateAsync: updateExpensesCurrencyAsync } =
-    useUpdateExpensesCurrency();
+  const {
+    mutateAsync: updateGroupAndExpenseCurrenciesAsync,
+    isPending: isSavingCurrency,
+  } = useUpdateGroupAndExpenseCurrencies();
+
+  const isSaving = isSavingGroup || isSavingCurrency;
 
   const { mutateAsync: deleteGroupAsync } = useDeleteGroup();
 
@@ -65,14 +69,18 @@ export default function GroupEditModal({ group, visible, onClose }: Props) {
 
   async function handleSave() {
     try {
-      await updateGroupAsync({
-        id: group.id,
-        name: groupName,
-        defaultCurrency,
-      });
-
       if (currencyChanged) {
-        await updateExpensesCurrencyAsync(defaultCurrency);
+        await updateGroupAndExpenseCurrenciesAsync({
+          id: group.id,
+          name: groupName,
+          defaultCurrency,
+        });
+      } else {
+        await updateGroupAsync({
+          id: group.id,
+          name: groupName,
+          defaultCurrency,
+        });
       }
 
       updateCurrentGroupIfCurrent();

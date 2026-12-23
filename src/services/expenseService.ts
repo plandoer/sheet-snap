@@ -206,21 +206,6 @@ export const expenseService = {
     }
   },
 
-  async updateAllCurrency(groupId: string, newCurrency: string): Promise<void> {
-    const { error } = await supabase
-      .from("expenses")
-      .update({ currency: newCurrency })
-      .eq("group_id", groupId);
-
-    if (error) {
-      const customError = new Error("Failed to update all expenses currency", {
-        cause: error,
-      });
-      customError.name = ErrorType.FAILED_TO_UPDATE_EXPENSES_CURRENCY;
-      throw customError;
-    }
-  },
-
   async delete(id: string): Promise<void> {
     const { error } = await supabase.from("expenses").delete().eq("id", id);
 

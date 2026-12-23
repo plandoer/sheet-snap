@@ -434,6 +434,14 @@ export type Database = {
         };
         Returns: Json;
       };
+      update_group_and_all_expenses_currency: {
+        Args: {
+          p_default_currency: string;
+          p_group_id: string;
+          p_name: string;
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;

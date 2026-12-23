@@ -84,18 +84,6 @@ export function useArchiveExpenses() {
   });
 }
 
-export function useUpdateExpensesCurrency() {
-  const { currentGroup } = useGroupContext();
-  const groupId = currentGroup?.id ?? "";
-  const invalidateExpenses = useInvalidateExpenses();
-
-  return useMutation({
-    mutationFn: (newCurrency: string) =>
-      expenseService.updateAllCurrency(groupId, newCurrency),
-    onSuccess: invalidateExpenses,
-  });
-}
-
 export function useDeleteExpense() {
   const invalidateExpenses = useInvalidateExpenses();
 

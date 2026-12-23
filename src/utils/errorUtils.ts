@@ -253,12 +253,6 @@ export function getErrorInfo(error: unknown): ErrorInfo {
           message:
             "Allow Google Drive access to create an expense sheet from the template.",
         };
-      case ErrorType.FAILED_TO_UPDATE_EXPENSES_CURRENCY:
-        return {
-          title: "Failed to Update Expenses Currency",
-          message:
-            "We couldn't update the currency for all expenses. Please check your connection and try again.",
-        };
       default:
         return {
           title: "Internal Error",
