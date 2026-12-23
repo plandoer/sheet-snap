@@ -4,10 +4,10 @@ import { ErrorInfo } from "@/models/errorInfo";
 export function getErrorInfo(error: unknown): ErrorInfo {
   if (error instanceof Error) {
     switch (error.name) {
-      case ErrorType.LOGIN_CANCELLED:
+      case ErrorType.SIGN_IN_CANCELLED:
         return {
           title: "👋 Hey",
-          message: "Please login to continue using the app.",
+          message: "Please sign in to continue using the app.",
         };
       case ErrorType.PLAY_SERVICES_UNAVAILABLE:
         return {
@@ -159,11 +159,11 @@ export function getErrorInfo(error: unknown): ErrorInfo {
           message:
             "Your previous submission is still being processed. Please wait a moment before trying again.",
         };
-      case ErrorType.LOGOUT_FAILED:
+      case ErrorType.SIGN_OUT_FAILED:
         return {
-          title: "Logout Failed",
+          title: "Sign Out Failed",
           message:
-            "We couldn't log you out. Please check your connection and try again.",
+            "We couldn't sign you out. Please check your connection and try again.",
         };
       case ErrorType.TOKEN_REVOKED:
         return {

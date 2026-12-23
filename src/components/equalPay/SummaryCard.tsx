@@ -21,7 +21,7 @@ export default function SummaryCard({ expenseSummary }: Props) {
               </Text>
               {/* Amount */}
               <Text style={styles.summaryAmount}>
-                {payment.totalPaid.toLocaleString()} THB
+                {payment.totalPaid.toLocaleString()} {expenseSummary.currency}
               </Text>
             </View>
             {/* Divider */}
@@ -37,7 +37,8 @@ export default function SummaryCard({ expenseSummary }: Props) {
           <Text style={styles.summaryTotalLabel}>Total</Text>
           {/* Total Amount */}
           <Text style={styles.summaryTotalAmount}>
-            {expenseSummary.totalExpense.toLocaleString()} THB
+            {expenseSummary.totalExpense.toLocaleString()}{" "}
+            {expenseSummary.currency}
           </Text>
         </View>
       </View>

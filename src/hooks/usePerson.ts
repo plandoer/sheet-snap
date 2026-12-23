@@ -11,10 +11,7 @@ export function useCreatePerson() {
 
   return useMutation({
     mutationFn: (name: string) => personService.create(name, currentGroup?.id),
-    onSuccess: () => {
-      invalidatePersons();
-      invalidateExpenses();
-    },
+    onSuccess: () => Promise.all([invalidatePersons(), invalidateExpenses()]),
   });
 }
 

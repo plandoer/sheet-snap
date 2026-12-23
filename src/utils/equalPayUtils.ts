@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY } from "@/constants/currencies";
 import { Expense } from "@/models/expense";
 import { ExpenseSummary } from "@/models/expenseSummary";
 import { Person } from "@/models/person";
@@ -9,14 +10,18 @@ export function calculateSummary(
   expenses: Expense[] | undefined,
 ): ExpenseSummary {
   if (!expenses || expenses.length === 0) {
-    return { totalExpense: 0, personSummaries: [] };
+    return { totalExpense: 0, personSummaries: [], currency: DEFAULT_CURRENCY };
   }
 
   const totalExpense = getTotalExpenseAmount(expenses);
   const personSummaries = persons.map((person) =>
     getPersonSummary(person, expenses),
   );
-  return { totalExpense, personSummaries };
+
+  const currency =
+    expenses.length > 0 ? expenses[0].currency : DEFAULT_CURRENCY;
+
+  return { totalExpense, personSummaries, currency };
 }
 
 export function calculateSettlements(
@@ -62,6 +67,7 @@ export function calculateSettlements(
           from: payer.person.name,
           to: payee.person.name,
           amount: amountToSettle,
+          currency: expenseSummary.currency,
         });
 
         remainingAmountToPay -= amountToSettle;

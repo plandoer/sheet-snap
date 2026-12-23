@@ -135,16 +135,19 @@ export default function PersonSheet({ person, ref, onSave, onDelete }: Props) {
         </View>
 
         {/* Info Banner */}
-        <View style={styles.infoBanner}>
-          <Ionicons
-            name="information-circle"
-            size={20}
-            color={GLOBAL_STYLES.colors.accentBlue}
-          />
-          <Text style={styles.infoText}>
-            Adding a person adjusts their share in all expenses.
-          </Text>
-        </View>
+        {!isEditMode && (
+          <View style={styles.infoBanner}>
+            <Ionicons
+              name="information-circle"
+              size={20}
+              color={GLOBAL_STYLES.colors.accentBlue}
+            />
+
+            <Text style={styles.infoText}>
+              Adding a person adjusts their share in all expenses.
+            </Text>
+          </View>
+        )}
 
         {/* Add Button */}
         <TouchableOpacity

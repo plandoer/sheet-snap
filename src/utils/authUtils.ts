@@ -23,7 +23,7 @@ export async function initCurrentUser(): Promise<User | null> {
   return user;
 }
 
-export async function handleLogin(): Promise<User> {
+export async function handleSignIn(): Promise<User> {
   const googleUser = await googleAuthService.signIn();
 
   const supabaseUserId = await supabaseAuthService.signInAndGetUserId(
@@ -39,7 +39,7 @@ export async function handleLogin(): Promise<User> {
   return user;
 }
 
-export async function handleLogout() {
+export async function handleSignOut() {
   const [googleResult, supabaseResult] = await Promise.allSettled([
     googleAuthService.signOut(),
     supabaseAuthService.signOut(),
@@ -65,10 +65,10 @@ export async function handleLogout() {
   }
 
   if (errors.length > 0) {
-    const customError = new Error("Logout failed.", {
+    const customError = new Error("Sign out failed.", {
       cause: errors.length === 1 ? errors[0] : errors,
     });
-    customError.name = ErrorType.LOGOUT_FAILED;
+    customError.name = ErrorType.SIGN_OUT_FAILED;
     throw customError;
   }
 }

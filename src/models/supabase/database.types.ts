@@ -205,6 +205,7 @@ export type Database = {
       groups: {
         Row: {
           created_at: string;
+          default_currency: string | null;
           id: string;
           invitation_token: string | null;
           name: string;
@@ -213,6 +214,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          default_currency?: string | null;
           id?: string;
           invitation_token?: string | null;
           name: string;
@@ -220,6 +222,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          default_currency?: string | null;
           id?: string;
           invitation_token?: string | null;
           name?: string;
@@ -430,6 +433,14 @@ export type Database = {
           p_user_id: string;
         };
         Returns: Json;
+      };
+      update_group_and_all_expenses_currency: {
+        Args: {
+          p_default_currency: string;
+          p_group_id: string;
+          p_name: string;
+        };
+        Returns: undefined;
       };
     };
     Enums: {

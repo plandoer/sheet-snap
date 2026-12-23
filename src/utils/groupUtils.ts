@@ -20,6 +20,7 @@ export function toGroup(
   const group = new Group();
   group.id = row.id;
   group.name = row.name;
+  group.defaultCurrency = row.default_currency;
   group.createdAt = row.created_at;
   group.invitationToken = row.invitation_token;
   const members = memberRows.filter((member) => member.group_id === row.id);

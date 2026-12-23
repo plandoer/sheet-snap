@@ -6,7 +6,7 @@ import { profileService } from "./profileService";
 import { supabase, supabaseAuthService } from "./supabaseAuthService";
 
 export const groupService = {
-  async create(name: string): Promise<void> {
+  async create(name: string, defaultCurrency: string): Promise<void> {
     const ownerId = await supabaseAuthService.getCurrentUserId();
     const trimmedName = name.trim();
 
@@ -16,9 +16,11 @@ export const groupService = {
       throw customError;
     }
 
-    const { error } = await supabase
-      .from("groups")
-      .insert({ owner_id: ownerId, name: trimmedName });
+    const { error } = await supabase.from("groups").insert({
+      owner_id: ownerId,
+      name: trimmedName,
+      default_currency: defaultCurrency,
+    });
 
     if (error) {
       const customError = new Error("Failed to create expense group", {
@@ -77,7 +79,11 @@ export const groupService = {
     return toGroup(group, group.group_members, profiles);
   },
 
-  async update(id: string, name: string): Promise<void> {
+  async update(
+    id: string,
+    name: string,
+    defaultCurrency: string,
+  ): Promise<void> {
     const trimmedName = name.trim();
     if (!trimmedName) {
       const groupError = new Error("Expense group name is required");
@@ -87,7 +93,10 @@ export const groupService = {
 
     const { data: group, error } = await supabase
       .from("groups")
-      .update({ name: trimmedName })
+      .update({
+        name: trimmedName,
+        default_currency: defaultCurrency,
+      })
       .eq("id", id)
       .select("*")
       .single();
@@ -96,6 +105,37 @@ export const groupService = {
       const customError = new Error("Failed to update expense group", {
         cause: error,
       });
+      customError.name = ErrorType.FAILED_TO_UPDATE_EXPENSE_GROUP;
+      throw customError;
+    }
+  },
+
+  async updateGroupAndAllExpensesCurrency(
+    id: string,
+    name: string,
+    defaultCurrency: string,
+  ): Promise<void> {
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      const groupError = new Error("Expense group name is required");
+      groupError.name = ErrorType.FAILED_TO_UPDATE_EXPENSE_GROUP;
+      throw groupError;
+    }
+
+    const { error } = await supabase.rpc(
+      "update_group_and_all_expenses_currency",
+      {
+        p_group_id: id,
+        p_name: trimmedName,
+        p_default_currency: defaultCurrency,
+      },
+    );
+
+    if (error) {
+      const customError = new Error(
+        "Failed to update expense group and expense currencies",
+        { cause: error },
+      );
       customError.name = ErrorType.FAILED_TO_UPDATE_EXPENSE_GROUP;
       throw customError;
     }

@@ -1,11 +1,18 @@
 import { useUser } from "@/context/UserContext";
 import { groupService } from "@/services/groupService";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInvalidateExpenses } from "./useExpense";
 
 export function useCreateGroup() {
   const invalidateGroups = useInvalidateGroups();
   return useMutation({
-    mutationFn: (name: string) => groupService.create(name),
+    mutationFn: ({
+      name,
+      defaultCurrency,
+    }: {
+      name: string;
+      defaultCurrency: string;
+    }) => groupService.create(name, defaultCurrency),
     onSuccess: invalidateGroups,
   });
 }
@@ -22,9 +29,35 @@ export function useGroups() {
 export function useUpdateGroup() {
   const invalidateGroups = useInvalidateGroups();
   return useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) =>
-      groupService.update(id, name),
+    mutationFn: ({
+      id,
+      name,
+      defaultCurrency,
+    }: {
+      id: string;
+      name: string;
+      defaultCurrency: string;
+    }) => groupService.update(id, name, defaultCurrency),
     onSuccess: invalidateGroups,
+  });
+}
+
+export function useUpdateGroupAndExpenseCurrencies() {
+  const invalidateGroups = useInvalidateGroups();
+  const invalidateExpenses = useInvalidateExpenses();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      name,
+      defaultCurrency,
+    }: {
+      id: string;
+      name: string;
+      defaultCurrency: string;
+    }) =>
+      groupService.updateGroupAndAllExpensesCurrency(id, name, defaultCurrency),
+    onSuccess: () => Promise.all([invalidateGroups(), invalidateExpenses()]),
   });
 }
 

@@ -1,5 +1,5 @@
 import { GLOBAL_STYLES } from "@/constants/global-styles";
-import { useLogin } from "@/hooks/useLogin";
+import { useAuth } from "@/hooks/useSignIn";
 import { User } from "@/models/user";
 import { getErrorInfo } from "@/utils/errorUtils";
 import { MaterialIcons } from "@expo/vector-icons";
@@ -28,19 +28,19 @@ interface Props {
 }
 
 export default function SettingsModal({ visible, onClose, user }: Props) {
-  const { logout } = useLogin();
+  const { signOut } = useAuth();
 
   const items: SettingItem[] = [
     {
-      label: "Logout",
+      label: "Sign Out",
       icon: "logout",
-      onPress: () => handleLogout(),
+      onPress: () => handleSignOut(),
     },
   ];
 
-  async function handleLogout() {
+  async function handleSignOut() {
     try {
-      await logout();
+      await signOut();
     } catch (error) {
       const errorInfo = getErrorInfo(error);
       Alert.alert(errorInfo.title, errorInfo.message);

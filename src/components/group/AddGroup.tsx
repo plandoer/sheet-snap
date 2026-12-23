@@ -9,9 +9,9 @@ export default function AddGroup() {
   const groupBottomSheetRef = useRef<GroupSheetRef | null>(null);
   const { mutateAsync: createGroupAsync } = useCreateGroup();
 
-  async function handleGroupAdd(name: string) {
+  async function handleGroupAdd(name: string, defaultCurrency: string) {
     try {
-      await createGroupAsync(name);
+      await createGroupAsync({ name, defaultCurrency });
     } catch (error) {
       const errorInfo = getErrorInfo(error);
       Alert.alert(errorInfo.title, errorInfo.message);
