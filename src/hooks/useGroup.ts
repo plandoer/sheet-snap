@@ -1,7 +1,7 @@
 import { useUser } from "@/context/UserContext";
 import { groupService } from "@/services/groupService";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useInvalidateExpenses } from "./useExpense";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useInvalidateExpenses, useInvalidateGroups } from "./useInvalidate";
 
 export function useCreateGroup() {
   const invalidateGroups = useInvalidateGroups();
@@ -84,9 +84,4 @@ export function useDeleteGroup() {
     mutationFn: (id: string) => groupService.delete(id),
     onSuccess: invalidateGroups,
   });
-}
-
-export function useInvalidateGroups() {
-  const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: ["groups"] });
 }

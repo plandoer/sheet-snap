@@ -2,7 +2,8 @@ import { useGroupContext } from "@/context/GroupContext";
 import { useUser } from "@/context/UserContext";
 import { Expense } from "@/models/expense";
 import { expenseService } from "@/services/expenseService";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useInvalidateExpenses } from "./useInvalidate";
 
 export function useCreateExpense() {
   const { currentGroup } = useGroupContext();
@@ -91,9 +92,4 @@ export function useDeleteExpense() {
     mutationFn: (id: string) => expenseService.delete(id),
     onSuccess: invalidateExpenses,
   });
-}
-
-export function useInvalidateExpenses() {
-  const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: ["expenses"] });
 }

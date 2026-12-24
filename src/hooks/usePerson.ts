@@ -1,8 +1,8 @@
 import { useGroupContext } from "@/context/GroupContext";
 import { useUser } from "@/context/UserContext";
 import { personService } from "@/services/personService";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useInvalidateExpenses } from "./useExpense";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useInvalidateExpenses, useInvalidatePersons } from "./useInvalidate";
 
 export function useCreatePerson() {
   const { currentGroup } = useGroupContext();
@@ -52,9 +52,4 @@ export function useDeletePerson() {
       personService.delete(id, groupId),
     onSuccess: invalidatePersons,
   });
-}
-
-function useInvalidatePersons() {
-  const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: ["persons"] });
 }

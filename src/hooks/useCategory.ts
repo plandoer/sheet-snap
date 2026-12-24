@@ -1,7 +1,8 @@
 import { useGroupContext } from "@/context/GroupContext";
 import { useUser } from "@/context/UserContext";
 import { categoryService } from "@/services/categoryService";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useInvalidateCategories } from "./useInvalidate";
 
 export function useCreateCategory() {
   const { currentGroup } = useGroupContext();
@@ -51,9 +52,4 @@ export function useDeleteCategory() {
       categoryService.delete(id, groupId),
     onSuccess: invalidateCategories,
   });
-}
-
-function useInvalidateCategories() {
-  const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: ["categories"] });
 }
