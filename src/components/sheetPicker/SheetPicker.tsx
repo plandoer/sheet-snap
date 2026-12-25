@@ -1,4 +1,4 @@
-import { useUpdateSpreadsheetSheetSelection } from "@/hooks/useSpreadsheetSheetSelection";
+import { useSaveSpreadsheet } from "@/hooks/useSpreadsheet";
 import { GoogleSheet } from "@/models/googleSheet";
 import { GoogleSpreadsheet } from "@/models/googleSpreadSheet";
 import { googleSheetService } from "@/services/googleSheetService";
@@ -18,13 +18,13 @@ export default function SheetPicker() {
 
   const [selectedSpreadsheet, setSelectedSpreadsheet] =
     useState<GoogleSpreadsheet | null>(null);
-  const spreadsheetName = selectedSpreadsheet?.name ?? "";
 
   const [sheets, setSheets] = useState<GoogleSheet[]>([]);
   const [isSheetLoading, setIsSheetLoading] = useState(false);
 
-  const { mutateAsync: saveSheetSelection } =
-    useUpdateSpreadsheetSheetSelection();
+  const { mutateAsync: saveSheetSelection } = useSaveSpreadsheet();
+
+  const spreadsheetName = selectedSpreadsheet?.name ?? "";
 
   function handleOpenSpreadsheetModal() {
     openSpreadsheetModal();

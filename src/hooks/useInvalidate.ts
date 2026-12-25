@@ -19,3 +19,8 @@ export function useInvalidatePersons() {
   const queryClient = useQueryClient();
   return () => queryClient.invalidateQueries({ queryKey: ["persons"] });
 }
+
+export function useInvalidateSpreadsheet() {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries({ queryKey: ["spreadsheet"] });
+}

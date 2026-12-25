@@ -6,12 +6,13 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useInvalidateExpenses } from "./useInvalidate";
 
 export function useCreateExpense() {
+  const { user } = useUser();
   const { currentGroup } = useGroupContext();
   const invalidateExpenses = useInvalidateExpenses();
 
   return useMutation({
     mutationFn: (expense: Expense) =>
-      expenseService.create(expense, currentGroup?.id),
+      expenseService.create(expense, currentGroup?.id, user?.id),
     onSuccess: invalidateExpenses,
   });
 }
@@ -19,36 +20,33 @@ export function useCreateExpense() {
 export function useExpensesByCurrentGroup() {
   const { user } = useUser();
   const { currentGroup } = useGroupContext();
-  const groupId = currentGroup?.id ?? "";
 
   return useQuery({
-    enabled: !!groupId && !!user,
-    queryKey: ["expenses", groupId, user?.id],
-    queryFn: () => expenseService.getAllByGroupId(groupId),
+    enabled: !!currentGroup?.id && !!user,
+    queryKey: ["expenses", currentGroup?.id, user?.id],
+    queryFn: () => expenseService.getAllByGroupId(currentGroup?.id),
   });
 }
 
 export function useExpenseHistoryByCurrentGroup() {
   const { user } = useUser();
   const { currentGroup } = useGroupContext();
-  const groupId = currentGroup?.id ?? "";
 
   return useQuery({
-    enabled: !!groupId && !!user,
-    queryKey: ["expenses", "history", groupId, user?.id],
-    queryFn: () => expenseService.getAllHistoryByGroupId(groupId),
+    enabled: !!currentGroup?.id && !!user,
+    queryKey: ["expenses", "history", currentGroup?.id, user?.id],
+    queryFn: () => expenseService.getAllHistoryByGroupId(currentGroup?.id),
   });
 }
 
 export function useNonExcludedExpensesByCurrentGroup() {
   const { user } = useUser();
   const { currentGroup } = useGroupContext();
-  const groupId = currentGroup?.id ?? "";
 
   return useQuery({
-    enabled: !!groupId && !!user,
-    queryKey: ["expenses", "nonExcluded", groupId, user?.id],
-    queryFn: () => expenseService.getAllNotExcludedByGroupId(groupId),
+    enabled: !!currentGroup?.id && !!user,
+    queryKey: ["expenses", "nonExcluded", currentGroup?.id, user?.id],
+    queryFn: () => expenseService.getAllNotExcludedByGroupId(currentGroup?.id),
   });
 }
 
@@ -63,24 +61,23 @@ export function useExpenseById(id?: string) {
 }
 
 export function useUpdateExpense() {
+  const { user } = useUser();
   const { currentGroup } = useGroupContext();
-  const groupId = currentGroup?.id ?? "";
   const invalidateExpenses = useInvalidateExpenses();
 
   return useMutation({
     mutationFn: ({ id, expense }: { id: string; expense: Expense }) =>
-      expenseService.update(id, expense, groupId),
+      expenseService.update(id, expense, user?.id, currentGroup?.id),
     onSuccess: invalidateExpenses,
   });
 }
 
 export function useArchiveExpenses() {
   const { currentGroup } = useGroupContext();
-  const groupId = currentGroup?.id ?? "";
   const invalidateExpenses = useInvalidateExpenses();
 
   return useMutation({
-    mutationFn: () => expenseService.archiveAllByGroupId(groupId),
+    mutationFn: () => expenseService.archiveAllByGroupId(currentGroup?.id),
     onSuccess: invalidateExpenses,
   });
 }

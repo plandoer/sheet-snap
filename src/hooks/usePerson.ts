@@ -18,12 +18,11 @@ export function useCreatePerson() {
 export function usePersonsByCurrentGroup() {
   const { user } = useUser();
   const { currentGroup } = useGroupContext();
-  const groupId = currentGroup?.id ?? "";
 
   return useQuery({
-    enabled: !!groupId && !!user,
-    queryKey: ["persons", groupId, user?.id],
-    queryFn: () => personService.getAllByGroupId(groupId),
+    enabled: !!currentGroup?.id && !!user,
+    queryKey: ["persons", currentGroup?.id, user?.id],
+    queryFn: () => personService.getAllByGroupId(currentGroup?.id),
   });
 }
 

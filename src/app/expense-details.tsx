@@ -82,6 +82,7 @@ export default function ExpenseDetailsScreen() {
         expense={expense}
         isSubmitting={isSubmitting}
         onSubmit={handleSubmit}
+        submitButtonLabel="Save Expense"
       />
       <LoadingOverlay visible={isDeleting} message="Deleting, please wait..." />
     </View>

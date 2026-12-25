@@ -5,7 +5,7 @@ import { toPerson } from "@/utils/personUtils";
 import { supabase } from "./supabaseAuthService";
 
 export const personService = {
-  async create(name: string, groupId?: string): Promise<Person> {
+  async create(name: string, groupId: string | undefined): Promise<Person> {
     if (!groupId) {
       const error = new Error("Group ID is required to create a person");
       error.name = ErrorType.NO_CURRENT_GROUP;
@@ -35,7 +35,13 @@ export const personService = {
     return toPerson(personRow);
   },
 
-  async getAllByGroupId(groupId: string): Promise<Person[]> {
+  async getAllByGroupId(groupId: string | undefined): Promise<Person[]> {
+    if (!groupId) {
+      const error = new Error("Group ID is required to fetch persons");
+      error.name = ErrorType.NO_CURRENT_GROUP;
+      throw error;
+    }
+
     const { data: personRows, error } = await supabase
       .from("persons")
       .select("*")
@@ -54,7 +60,16 @@ export const personService = {
     return personRows.map(toPerson);
   },
 
-  async update(id: string, name: string, groupId: string): Promise<Person> {
+  async update(
+    id: string,
+    name: string,
+    groupId: string | undefined,
+  ): Promise<Person> {
+    if (!groupId) {
+      const error = new Error("Group ID is required to update a person");
+      error.name = ErrorType.NO_CURRENT_GROUP;
+      throw error;
+    }
     const trimmedName = name.trim();
     if (!trimmedName) {
       const customError = new Error("Person name is required");
@@ -85,7 +100,12 @@ export const personService = {
     return toPerson(personRow);
   },
 
-  async delete(id: string, groupId: string): Promise<void> {
+  async delete(id: string, groupId: string | undefined): Promise<void> {
+    if (!groupId) {
+      const error = new Error("Group ID is required to delete a person");
+      error.name = ErrorType.NO_CURRENT_GROUP;
+      throw error;
+    }
     const [paidBy, shares] = await Promise.all([
       supabase
         .from("expenses")

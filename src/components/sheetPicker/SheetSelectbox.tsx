@@ -1,5 +1,5 @@
 import { GLOBAL_STYLES } from "@/constants/global-styles";
-import { useCurrentSpreadsheetSheetSelection } from "@/hooks/useSpreadsheetSheetSelection";
+import { useCurrentSpreadsheet } from "@/hooks/useSpreadsheet";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
@@ -8,8 +8,7 @@ interface Props {
 }
 
 export default function SheetSelectbox({ onPress }: Props) {
-  const { data: selectedSheet, isPending } =
-    useCurrentSpreadsheetSheetSelection();
+  const { data: selectedSheet, isPending } = useCurrentSpreadsheet();
 
   const spreadsheetName = selectedSheet?.spreadsheet?.name;
   const sheetName = selectedSheet?.sheet?.properties?.title;

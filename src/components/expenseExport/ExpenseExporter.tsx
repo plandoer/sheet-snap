@@ -2,7 +2,7 @@ import {
   useArchiveExpenses,
   useExpensesByCurrentGroup,
 } from "@/hooks/useExpense";
-import { useCurrentSpreadsheetSheetSelection } from "@/hooks/useSpreadsheetSheetSelection";
+import { useCurrentSpreadsheet } from "@/hooks/useSpreadsheet";
 import { ErrorType } from "@/models/enums/errorType";
 import { Expense } from "@/models/expense";
 import { getErrorInfo } from "@/utils/errorUtils";
@@ -28,7 +28,7 @@ export default function ExpenseExporter() {
 
   const { mutateAsync: archiveExpenses } = useArchiveExpenses();
 
-  const { data: selectedSheet } = useCurrentSpreadsheetSheetSelection();
+  const { data: selectedSheet } = useCurrentSpreadsheet();
   const spreadsheetName = selectedSheet?.spreadsheet.name ?? "";
   const sheetName = selectedSheet?.sheet.properties.title ?? "";
   const sheetTitle = `${spreadsheetName} - ${sheetName}`;

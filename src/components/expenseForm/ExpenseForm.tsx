@@ -7,6 +7,7 @@ import { EachShare } from "@/models/eachShare";
 import { Expense } from "@/models/expense";
 import { calculateEqualShare } from "@/utils/expenseUtils";
 import { validateExpenseForm } from "@/utils/validationUtils";
+import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -32,6 +33,8 @@ interface Props {
   showSheetPicker?: boolean;
   showExcludeToggle?: boolean;
   isSubmitting: boolean;
+  submitButtonLabel: string;
+  submitButtonIcon?: ReactNode;
   onSubmit: (expense: Expense) => void;
 }
 
@@ -40,6 +43,8 @@ export default function ExpenseForm({
   showSheetPicker = false,
   showExcludeToggle = true,
   isSubmitting,
+  submitButtonLabel,
+  submitButtonIcon,
   onSubmit,
 }: Props) {
   const [draftExpense, setDraftExpense] = useState<Expense>(new Expense());
@@ -250,9 +255,8 @@ export default function ExpenseForm({
             onPress={handleSubmit}
             disabled={isSubmitting}
           >
-            <Text style={styles.saveButtonText}>
-              {isSubmitting ? "Saving..." : "Save"}
-            </Text>
+            {submitButtonIcon}
+            <Text style={styles.saveButtonText}>{submitButtonLabel}</Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -296,6 +300,9 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderRadius: 8,
     alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 10,
     marginTop: 20,
   },
   saveButtonDisabled: {

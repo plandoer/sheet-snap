@@ -1,5 +1,5 @@
 import { GLOBAL_STYLES } from "@/constants/global-styles";
-import { useUpdateSpreadsheetSheetSelection } from "@/hooks/useSpreadsheetSheetSelection";
+import { useSaveSpreadsheet } from "@/hooks/useSpreadsheet";
 import { googleAuthService } from "@/services/googleAuthService";
 import { googleSheetService } from "@/services/googleSheetService";
 import { getErrorInfo } from "@/utils/errorUtils";
@@ -23,8 +23,7 @@ export default function ExpenseSheetCreator({ onComplete }: Props) {
 
   const [isRequestingPermission, setIsRequestingPermission] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
-  const { mutateAsync: saveSheetSelection } =
-    useUpdateSpreadsheetSheetSelection();
+  const { mutateAsync: saveSheetSelection } = useSaveSpreadsheet();
 
   async function handleRequestPermission() {
     if (isRequestingPermission) return;

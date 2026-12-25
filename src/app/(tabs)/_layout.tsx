@@ -13,10 +13,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Quick Add",
+          title: "Send to Sheet",
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name={focused ? "add-circle" : "add-circle-outline"}
+              name={focused ? "flash" : "flash-outline"}
               color={color}
               size={size}
             />

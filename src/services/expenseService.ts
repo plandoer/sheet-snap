@@ -1,17 +1,19 @@
 import { ErrorType } from "@/models/enums/errorType";
 import { Expense } from "@/models/expense";
 import { isEachSharesError, toExpense } from "@/utils/expenseUtils";
-import { supabase, supabaseAuthService } from "./supabaseAuthService";
+import { supabase } from "./supabaseAuthService";
 
 export const expenseService = {
-  async create(expense: Expense, groupId?: string): Promise<void> {
-    if (!groupId) {
-      const error = new Error("Group ID is required to create an expense");
-      error.name = ErrorType.NO_CURRENT_GROUP;
+  async create(
+    expense: Expense,
+    groupId: string | undefined,
+    userId: string | undefined,
+  ): Promise<void> {
+    if (!userId || !groupId) {
+      const error = new Error("A current user and group are required");
+      error.name = ErrorType.MISSING_USER_OR_GROUP;
       throw error;
     }
-
-    const userId = await supabaseAuthService.getCurrentUserId();
 
     const { data: expenseRow, error } = await supabase
       .rpc("create_expense_with_sub_amounts", {
@@ -48,7 +50,7 @@ export const expenseService = {
     }
   },
 
-  async getAllByGroupId(groupId?: string): Promise<Expense[]> {
+  async getAllByGroupId(groupId: string | undefined): Promise<Expense[]> {
     if (!groupId) {
       const error = new Error("Group ID is required to fetch expenses");
       error.name = ErrorType.NO_CURRENT_GROUP;
@@ -78,7 +80,9 @@ export const expenseService = {
     return expenseRows.map(toExpense);
   },
 
-  async getAllHistoryByGroupId(groupId?: string): Promise<Expense[]> {
+  async getAllHistoryByGroupId(
+    groupId: string | undefined,
+  ): Promise<Expense[]> {
     if (!groupId) {
       const error = new Error("Group ID is required to fetch expense history");
       error.name = ErrorType.NO_CURRENT_GROUP;
@@ -106,7 +110,15 @@ export const expenseService = {
     return expenseRows.map(toExpense);
   },
 
-  async getAllNotExcludedByGroupId(groupId: string): Promise<Expense[]> {
+  async getAllNotExcludedByGroupId(
+    groupId: string | undefined,
+  ): Promise<Expense[]> {
+    if (!groupId) {
+      const error = new Error("Group ID is required to fetch expense history");
+      error.name = ErrorType.NO_CURRENT_GROUP;
+      throw error;
+    }
+
     const { data: expenseRows, error } = await supabase
       .from("expenses")
       .select(
@@ -152,8 +164,17 @@ export const expenseService = {
     return toExpense(expenseRow);
   },
 
-  async update(id: string, expense: Expense, groupId: string): Promise<void> {
-    const userId = await supabaseAuthService.getCurrentUserId();
+  async update(
+    id: string,
+    expense: Expense,
+    userId: string | undefined,
+    groupId: string | undefined,
+  ): Promise<void> {
+    if (!userId || !groupId) {
+      const error = new Error("A current user and group are required");
+      error.name = ErrorType.MISSING_USER_OR_GROUP;
+      throw error;
+    }
 
     const { data: expenseRow, error } = await supabase
       .rpc("update_expense_with_sub_amounts", {
@@ -191,7 +212,13 @@ export const expenseService = {
     }
   },
 
-  async archiveAllByGroupId(groupId: string): Promise<void> {
+  async archiveAllByGroupId(groupId: string | undefined): Promise<void> {
+    if (!groupId) {
+      const error = new Error("Group ID is required to archive expenses");
+      error.name = ErrorType.NO_CURRENT_GROUP;
+      throw error;
+    }
+
     const { error } = await supabase
       .from("expenses")
       .update({ is_active: false })

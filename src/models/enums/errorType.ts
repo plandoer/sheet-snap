@@ -44,6 +44,7 @@ export enum ErrorType {
 
   // Group errors
   NO_CURRENT_GROUP = "NO_CURRENT_GROUP",
+  MISSING_USER_OR_GROUP = "MISSING_USER_OR_GROUP",
 
   // Expense group errors
   FAILED_TO_FETCH_EXPENSE_GROUPS = "FAILED_TO_FETCH_EXPENSE_GROUPS",

@@ -18,12 +18,11 @@ export function useCreateCategory() {
 export function useCategoriesByCurrentGroup() {
   const { user } = useUser();
   const { currentGroup } = useGroupContext();
-  const groupId = currentGroup?.id ?? "";
 
   return useQuery({
-    enabled: !!groupId && !!user,
-    queryKey: ["categories", groupId, user?.id],
-    queryFn: () => categoryService.getAllByGroupId(groupId),
+    enabled: !!currentGroup?.id && !!user,
+    queryKey: ["categories", currentGroup?.id, user?.id],
+    queryFn: () => categoryService.getAllByGroupId(currentGroup?.id),
   });
 }
 

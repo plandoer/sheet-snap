@@ -1,14 +1,16 @@
 import ExpenseForm from "@/components/expenseForm/ExpenseForm";
 import ExpenseFormHeader from "@/components/expenseForm/ExpenseFormHeader";
-import { useCurrentSpreadsheetSheetSelection } from "@/hooks/useSpreadsheetSheetSelection";
+import { GLOBAL_STYLES } from "@/constants/global-styles";
+import { useCurrentSpreadsheet } from "@/hooks/useSpreadsheet";
 import { Expense } from "@/models/expense";
 import { getErrorInfo } from "@/utils/errorUtils";
 import { handleAppendToSheet } from "@/utils/formUtils";
+import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Alert } from "react-native";
 
 export default function QuickAddScreen() {
-  const { data: selectedSheet } = useCurrentSpreadsheetSheetSelection();
+  const { data: selectedSheet } = useCurrentSpreadsheet();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formKey, setFormKey] = useState(0);
@@ -42,6 +44,14 @@ export default function QuickAddScreen() {
         showExcludeToggle={false}
         isSubmitting={isSubmitting}
         onSubmit={handleSubmit}
+        submitButtonLabel="Push to Google Sheet"
+        submitButtonIcon={
+          <Ionicons
+            name="cloud-upload-outline"
+            size={24}
+            color={GLOBAL_STYLES.colors.white}
+          />
+        }
       />
     </>
   );

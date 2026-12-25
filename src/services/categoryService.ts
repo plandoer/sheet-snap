@@ -5,7 +5,7 @@ import { toCategory } from "@/utils/categoryUtils";
 import { supabase } from "./supabaseAuthService";
 
 export const categoryService = {
-  async create(name: string, groupId?: string): Promise<Category> {
+  async create(name: string, groupId: string | undefined): Promise<Category> {
     if (!groupId) {
       const error = new Error("Group ID is required to create a category");
       error.name = ErrorType.NO_CURRENT_GROUP;
@@ -41,7 +41,13 @@ export const categoryService = {
     return toCategory(categoryRow);
   },
 
-  async getAllByGroupId(groupId: string): Promise<Category[]> {
+  async getAllByGroupId(groupId: string | undefined): Promise<Category[]> {
+    if (!groupId) {
+      const error = new Error("Group ID is required to fetch categories");
+      error.name = ErrorType.NO_CURRENT_GROUP;
+      throw error;
+    }
+
     const { data: categoryRows, error } = await supabase
       .from("categories")
       .select("*")
@@ -60,7 +66,17 @@ export const categoryService = {
     return categoryRows.map(toCategory);
   },
 
-  async update(id: string, name: string, groupId: string): Promise<Category> {
+  async update(
+    id: string,
+    name: string,
+    groupId: string | undefined,
+  ): Promise<Category> {
+    if (!groupId) {
+      const error = new Error("Group ID is required to update a category");
+      error.name = ErrorType.NO_CURRENT_GROUP;
+      throw error;
+    }
+
     const trimmedName = name.trim();
     if (!trimmedName) {
       const customError = new Error("Category name is required");
@@ -91,7 +107,12 @@ export const categoryService = {
     return toCategory(categoryRow);
   },
 
-  async delete(id: string, groupId: string): Promise<void> {
+  async delete(id: string, groupId: string | undefined): Promise<void> {
+    if (!groupId) {
+      const error = new Error("Group ID is required to delete a category");
+      error.name = ErrorType.NO_CURRENT_GROUP;
+      throw error;
+    }
     const { count, error: usageError } = await supabase
       .from("expenses")
       .select("id", { count: "exact", head: true })

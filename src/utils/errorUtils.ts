@@ -253,6 +253,11 @@ export function getErrorInfo(error: unknown): ErrorInfo {
           message:
             "Allow Google Drive access to create an expense sheet from the template.",
         };
+      case ErrorType.MISSING_USER_OR_GROUP:
+        return {
+          title: "Missing User or Group",
+          message: "A user and group are required to perform this action.",
+        };
       default:
         return {
           title: "Internal Error",
